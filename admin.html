@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JOPER — Administrador de Inventario</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f5f6;
+      --surface-2: #eaedf0;
+      --text: #3e3f3d;
+      --text-strong: #1c1d1c;
+      --muted: #6c706d;
+      --border: rgba(62, 63, 61, 0.14);
+      --ok-bg: rgba(34, 139, 69, 0.12);
+      --ok-text: #1b6e37;
+      --out-bg: rgba(198, 40, 40, 0.1);
+      --out-text: #a62222;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-wrap { display: flex; flex-direction: column; text-decoration: none; color: var(--text); }
+    .brand-sub { font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); line-height: 1.1; }
+    .brand { font-size: 1.85rem; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-strong); line-height: 1.05; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-strong);
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: var(--surface-2); border-color: var(--text-strong); }
+    .btn.primary { background: var(--text-strong); color: var(--bg); border-color: var(--text-strong); }
+    .btn.primary:hover { background: var(--text); }
+
+    .lock-screen {
+      max-width: 420px;
+      margin: 72px auto;
+      padding: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      text-align: center;
+    }
+
+    .lock-screen h1 { font-size: 1.35rem; font-weight: 900; color: var(--text-strong); margin-bottom: 6px; }
+    .lock-screen p { font-size: 0.88rem; color: var(--muted); margin-bottom: 18px; }
+
+    .lock-screen input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-strong);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    .lock-error { color: var(--out-text); font-size: 0.84rem; font-weight: 700; margin-bottom: 10px; min-height: 20px; }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 26px 20px 64px; display: none; }
+    main.unlocked { display: block; }
+
+    .admin-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .admin-top h1 { font-size: 1.35rem; font-weight: 900; text-transform: uppercase; color: var(--text-strong); }
+    .admin-top p { font-size: 0.86rem; color: var(--muted); }
+
+    .admin-grid { display: grid; grid-template-columns: 290px 1fr; gap: 22px; align-items: start; }
+
+    .model-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    .model-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .model-item:hover { background: var(--surface-2); }
+    .model-item.selected { background: var(--text-strong); color: var(--bg); }
+
+    .editor-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-strong);
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-strong);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .photo-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .photo-preview {
+      width: 88px;
+      height: 88px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-size: 2.5rem;
+      flex-shrink: 0;
+    }
+
+    .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-controls { flex: 1 1 220px; display: flex; flex-direction: column; gap: 8px; }
+
+    .sizes-box { display: flex; flex-wrap: wrap; gap: 8px; }
+    .size-btn { padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .size-btn.on { background: var(--ok-bg); color: var(--ok-text); border-color: rgba(34, 139, 69, 0.35); }
+    .size-btn.off { background: var(--out-bg); color: var(--out-text); border-color: rgba(198, 40, 40, 0.3); text-decoration: line-through; }
+
+    .checks-row { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 4px; }
+    .checks-row label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 700; color: var(--text-strong); cursor: pointer; }
+
+    .save-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .feedback { font-size: 0.86rem; font-weight: 700; color: var(--ok-text); }
+
+    @media (max-width: 860px) {
+      .admin-grid { grid-template-columns: 1fr; }
+      .model-list { max-height: 190px; }
+    }
+    @media (max-width: 640px) { .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="./index.html" class="brand-wrap">
+      <span class="brand-sub">Tenis y Ropa · Admin</span>
+      <span class="brand">JOPER</span>
+    </a>
+    <div class="header-actions">
+      <a href="./index.html" class="btn">Ver catálogo público</a>
+      <button type="button" class="btn" id="lockBtn" style="display: none;">Bloquear</button>
+    </div>
+  </header>
+
+  <section class="lock-screen" id="lockScreen">
+    <h1>Acceso Administrador</h1>
+    <p>Ingresa la clave para editar el inventario de JOPER en MongoDB.</p>
+    <form id="loginForm">
+      <input type="password" id="passInput" placeholder="Clave de acceso" required />
+      <div class="lock-error" id="lockError"></div>
+      <button type="submit" class="btn primary" style="width: 100%; justify-content: center;">Entrar</button>
+    </form>
+  </section>
+
+  <main id="adminMain">
+    <div class="admin-top">
+      <div>
+        <h1>Inventario y Edición de Modelos</h1>
+        <p>Conectado a MongoDB vía API. Todo lo que guardes aquí se refleja en <strong>index.html</strong>.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn" id="newBtn">+ Nuevo modelo</button>
+        <button type="button" class="btn" id="resetBtn">Restaurar base</button>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <div class="model-list" id="modelList"></div>
+
+      <form class="editor-card" id="editorForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="fNombre">Nombre del modelo</label>
+            <input type="text" id="fNombre" required />
+          </div>
+
+          <div class="field">
+            <label for="fMarca">Marca</label>
+            <input type="text" id="fMarca" required />
+          </div>
+
+          <div class="field">
+            <label for="fGenero">Sección</label>
+            <select id="fGenero">
+              <option value="hombre">Hombre</option>
+              <option value="mujer">Mujer</option>
+              <option value="ninos">Niños</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="fCategoria">Categoría</label>
+            <select id="fCategoria">
+              <option value="tenis">Tenis</option>
+              <option value="sandalias">Sandalias</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="fPrecio">Precio actual (MXN)</label>
+            <input type="number" id="fPrecio" min="0" required />
+          </div>
+
+          <div class="field">
+            <label for="fPrecioAnterior">Precio anterior (opcional)</label>
+            <input type="number" id="fPrecioAnterior" min="0" placeholder="Ej. 1899" />
+          </div>
+
+          <div class="field">
+            <label for="fColor">Colorway</label>
+            <input type="text" id="fColor" />
+          </div>
+
+          <div class="field">
+            <label for="fEstado">Estado</label>
+            <select id="fEstado">
+              <option value="disponible">Disponible</option>
+              <option value="agotado">Agotado</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="fMaterial">Material</label>
+            <input type="text" id="fMaterial" />
+          </div>
+
+          <div class="field full">
+            <label for="fDesc">Descripción</label>
+            <textarea id="fDesc" rows="2"></textarea>
+          </div>
+
+          <div class="field full">
+            <label>Foto principal del modelo</label>
+            <div class="photo-box">
+              <div class="photo-preview" id="photoPreview">👟</div>
+              <div class="photo-controls">
+                <input type="file" id="photoFile" accept="image/*" />
+                <input type="text" id="photoUrl" placeholder="O pega una URL o ruta de imagen (ej. ./img/tenis.jpg)" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field full">
+            <label>Tallas (clic para cambiar disponible / agotada)</label>
+            <div class="sizes-box" id="sizesBox"></div>
+          </div>
+
+          <div class="field full">
+            <div class="checks-row">
+              <label><input type="checkbox" id="fDestacado" /> Mostrar en destacados</label>
+              <label><input type="checkbox" id="fDescuento" /> Marcar descuento</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="save-bar">
+          <span class="feedback" id="feedback"></span>
+          <button type="submit" class="btn primary">Guardar cambios en MongoDB</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    let modelos = [];
+    let selectedId = null;
+    let draftSizes = [];
+    let draftPhoto = "";
+    let adminKey = sessionStorage.getItem("joper_admin_key") || "";
+
+    const lockScreen = document.getElementById("lockScreen");
+    const adminMain = document.getElementById("adminMain");
+    const lockBtn = document.getElementById("lockBtn");
+    const lockError = document.getElementById("lockError");
+    const modelList = document.getElementById("modelList");
+    const sizesBox = document.getElementById("sizesBox");
+    const photoPreview = document.getElementById("photoPreview");
+    const photoUrl = document.getElementById("photoUrl");
+    const photoFile = document.getElementById("photoFile");
+    const feedback = document.getElementById("feedback");
+
+    async function fetchModelos() {
+      const res = await fetch("/api/modelos");
+      if (!res.ok) throw new Error("Error al cargar modelos");
+      modelos = await res.json();
+      if (!selectedId && modelos[0]) selectedId = modelos[0].id;
+    }
+
+    async function unlockPanel() {
+      await fetchModelos();
+      lockScreen.style.display = "none";
+      adminMain.classList.add("unlocked");
+      lockBtn.style.display = "inline-flex";
+      renderList();
+      if (selectedId) loadForm(selectedId);
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const claveCandidata = document.getElementById("passInput").value.trim();
+      const testRes = await fetch("/api/modelos/reset", {
+        method: "POST",
+        headers: { "x-admin-key": claveCandidata }
+      }).catch(() => null);
+
+      // Verificamos clave con una petición de prueba sin alterar datos si no es válida
+      const checkRes = await fetch("/api/modelos/999999", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "x-admin-key": claveCandidata },
+        body: JSON.stringify({})
+      });
+
+      if (checkRes.status === 401) {
+        lockError.textContent = "Clave incorrecta.";
+        return;
+      }
+
+      adminKey = claveCandidata;
+      sessionStorage.setItem("joper_admin_key", adminKey);
+      lockError.textContent = "";
+      await unlockPanel();
+    });
+
+    lockBtn.addEventListener("click", () => {
+      sessionStorage.removeItem("joper_admin_key");
+      adminKey = "";
+      adminMain.classList.remove("unlocked");
+      lockScreen.style.display = "block";
+      lockBtn.style.display = "none";
+      document.getElementById("passInput").value = "";
+    });
+
+    function renderList() {
+      modelList.innerHTML = modelos
+        .map(
+          (m) => `
+          <button type="button" class="model-item ${m.id === selectedId ? "selected" : ""}" data-id="${m.id}">
+            <span>${m.vistas?.[0]?.icon || "👟"} ${m.nombre}</span>
+            <span style="font-size:0.72rem;opacity:0.8;">${m.genero}</span>
+          </button>
+        `
+        )
+        .join("");
+
+      modelList.querySelectorAll(".model-item").forEach((btn) => {
+        btn.addEventListener("click", () => loadForm(Number(btn.dataset.id)));
+      });
+    }
+
+    function renderPreview(src, icon = "👟") {
+      photoPreview.innerHTML = src ? `<img src="${src}" alt="Preview" />` : icon;
+    }
+
+    function renderSizes() {
+      sizesBox.innerHTML = draftSizes
+        .map(
+          (t, i) => `
+          <button type="button" class="size-btn ${t.disp ? "on" : "off"}" data-i="${i}">
+            ${t.num} MX (${t.disp ? "Disp." : "Agot."})
+          </button>
+        `
+        )
+        .join("");
+
+      sizesBox.querySelectorAll(".size-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.i);
+          draftSizes[i].disp = !draftSizes[i].disp;
+          renderSizes();
+        });
+      });
+    }
+
+    function loadForm(id) {
+      const m = modelos.find((x) => x.id === id) || modelos[0];
+      if (!m) return;
+      selectedId = m.id;
+      renderList();
+
+      document.getElementById("fNombre").value = m.nombre;
+      document.getElementById("fMarca").value = m.marca;
+      document.getElementById("fGenero").value = m.genero;
+      document.getElementById("fCategoria").value = m.categoria;
+      document.getElementById("fPrecio").value = m.precio;
+      document.getElementById("fPrecioAnterior").value = m.precioAnterior || "";
+      document.getElementById("fColor").value = m.color || "";
+      document.getElementById("fEstado").value = m.estado;
+      document.getElementById("fMaterial").value = m.material || "";
+      document.getElementById("fDesc").value = m.descripcion || "";
+      document.getElementById("fDestacado").checked = Boolean(m.destacado);
+      document.getElementById("fDescuento").checked = Boolean(m.descuento);
+
+      draftSizes = structuredClone(m.tallas || []);
+      draftPhoto = m.vistas?.[0]?.img || "";
+      photoUrl.value = draftPhoto.startsWith("data:") ? "" : draftPhoto;
+      photoFile.value = "";
+      renderPreview(draftPhoto, m.vistas?.[0]?.icon || "👟");
+      renderSizes();
+      feedback.textContent = "";
+    }
+
+    photoUrl.addEventListener("input", () => {
+      draftPhoto = photoUrl.value.trim();
+      const curr = modelos.find((m) => m.id === selectedId);
+      renderPreview(draftPhoto, curr?.vistas?.[0]?.icon || "👟");
+    });
+
+    photoFile.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftPhoto = String(reader.result || "");
+        photoUrl.value = "";
+        const curr = modelos.find((m) => m.id === selectedId);
+        renderPreview(draftPhoto, curr?.vistas?.[0]?.icon || "👟");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("editorForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const actual = modelos.find((m) => m.id === selectedId);
+      if (!actual) return;
+
+      const prevAnt = Number(document.getElementById("fPrecioAnterior").value);
+      const payload = {
+        nombre: document.getElementById("fNombre").value.trim(),
+        marca: document.getElementById("fMarca").value.trim(),
+        genero: document.getElementById("fGenero").value,
+        categoria: document.getElementById("fCategoria").value,
+        precio: Number(document.getElementById("fPrecio").value),
+        precioAnterior: prevAnt > 0 ? prevAnt : null,
+        color: document.getElementById("fColor").value.trim(),
+        estado: document.getElementById("fEstado").value,
+        material: document.getElementById("fMaterial").value.trim(),
+        descripcion: document.getElementById("fDesc").value.trim(),
+        destacado: document.getElementById("fDestacado").checked,
+        descuento: document.getElementById("fDescuento").checked,
+        tallas: structuredClone(draftSizes),
+        vistas: (actual.vistas || []).map((v, i) => (i === 0 ? { ...v, img: draftPhoto } : v))
+      };
+
+      const res = await fetch(`/api/modelos/${selectedId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-key": adminKey
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!res.ok) {
+        feedback.textContent = "Error al guardar en MongoDB.";
+        return;
+      }
+
+      await fetchModelos();
+      renderList();
+      feedback.textContent = "Guardado en MongoDB. Recarga index.html para ver el cambio.";
+    });
+
+    document.getElementById("newBtn").addEventListener("click", async () => {
+      const nextId = modelos.reduce((acc, m) => Math.max(acc, m.id), 0) + 1;
+      const nuevo = {
+        id: nextId,
+        nombre: `Nuevo Modelo Joper ${nextId}`,
+        marca: "Nike",
+        genero: "hombre",
+        categoria: "tenis",
+        precio: 1999,
+        precioAnterior: null,
+        descuento: false,
+        color: "Negro / Blanco",
+        material: "Sintético y suela de goma",
+        estado: "disponible",
+        destacado: false,
+        descripcion: "Modelo agregado desde el panel de administrador.",
+        tallas: [{ num: "26", disp: true }, { num: "27", disp: true }, { num: "28", disp: true }],
+        vistas: [{ label: "Vista Lateral", icon: "👟", img: "" }, { label: "Detalle", icon: "✨", img: "" }, { label: "Suela", icon: "⚡", img: "" }]
+      };
+
+      const res = await fetch("/api/modelos", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-admin-key": adminKey
+        },
+        body: JSON.stringify(nuevo)
+      });
+
+      if (!res.ok) {
+        feedback.textContent = "Error al crear el modelo.";
+        return;
+      }
+
+      await fetchModelos();
+      loadForm(nextId);
+      feedback.textContent = "Modelo nuevo creado en MongoDB. Edita y guarda.";
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", async () => {
+      const res = await fetch("/api/modelos/reset", {
+        method: "POST",
+        headers: { "x-admin-key": adminKey }
+      });
+      if (!res.ok) {
+        feedback.textContent = "Error al restaurar base.";
+        return;
+      }
+      await fetchModelos();
+      if (modelos[0]) loadForm(modelos[0].id);
+      feedback.textContent = "Catálogo restaurado en MongoDB.";
+    });
+
+    if (adminKey) {
+      unlockPanel().catch(() => {});
+    }
+  </script>
+</body>
+</html>

@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>JOPPER — Sneakers & Footwear</title>
+  <title>JOPER — Tenis y Ropa</title>
   <style>
     :root {
-      --bg: #0b0d11;
-      --surface: #131720;
-      --surface-2: #1b212e;
-      --text: #f4f6fa;
-      --muted: #98a2b3;
-      --accent: #13C8D6;
-      --accent-soft: rgba(19, 200, 214, 0.14);
-      --border: rgba(255, 255, 255, 0.09);
+      --bg: #ffffff;
+      --surface: #f4f5f6;
+      --surface-2: #eaedf0;
+      --text: #3e3f3d;
+      --text-strong: #1c1d1c;
+      --muted: #6c706d;
+      --border: rgba(62, 63, 61, 0.14);
+      --ok-bg: rgba(34, 139, 69, 0.12);
+      --ok-text: #1b6e37;
+      --out-bg: rgba(198, 40, 40, 0.1);
+      --out-text: #a62222;
+      --sale-bg: rgba(28, 29, 28, 0.9);
+      --sale-text: #ffffff;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -30,90 +31,83 @@
       overflow-x: hidden;
     }
 
-    /* ================= SPLASH SCREEN DINÁMICO ================= */
     .splash-screen {
       position: fixed;
       inset: 0;
       z-index: 999;
-      background: radial-gradient(circle at center, #161d2b 0%, #080a0d 75%);
+      background: var(--bg);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
-      transition: opacity 0.65s ease, visibility 0.65s ease, transform 0.65s ease;
+      gap: 10px;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease, transform 0.6s ease;
     }
 
     .splash-screen.hidden {
       opacity: 0;
       visibility: hidden;
-      transform: scale(1.04);
+      transform: scale(1.03);
       pointer-events: none;
     }
 
     .splash-shoe {
-      font-size: 4.8rem;
-      filter: drop-shadow(0 14px 24px rgba(19, 200, 214, 0.35));
-      animation: floatShoe 1.3s ease-in-out infinite alternate, slideInShoe 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      font-size: 4.2rem;
+      animation: floatShoe 1.2s ease-in-out infinite alternate, slideInShoe 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .splash-kicker {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-strong);
     }
 
     .splash-logo {
-      font-size: clamp(2.4rem, 6vw, 3.8rem);
+      font-size: clamp(2.8rem, 8vw, 4.6rem);
       font-weight: 900;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--text);
-      animation: fadeUpText 0.7s ease forwards;
-    }
-
-    .splash-logo span {
-      color: var(--accent);
-    }
-
-    .splash-sub {
-      font-size: 0.85rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--muted);
+      line-height: 1.05;
     }
 
     .splash-bar {
-      width: 190px;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.1);
+      width: 200px;
+      height: 4px;
+      background: var(--surface-2);
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 6px;
+      margin-top: 10px;
     }
 
     .splash-bar-fill {
       height: 100%;
       width: 0%;
-      background: var(--accent);
+      background: var(--text-strong);
       animation: loadBar 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
 
     @keyframes floatShoe {
-      from { transform: translateY(0px) rotate(-8deg); }
-      to { transform: translateY(-12px) rotate(-2deg); }
+      from { transform: translateY(0px) rotate(-6deg); }
+      to { transform: translateY(-10px) rotate(-1deg); }
     }
-
     @keyframes slideInShoe {
-      from { opacity: 0; transform: translateX(-40px) rotate(-20deg); }
-      to { opacity: 1; transform: translateX(0) rotate(-8deg); }
+      from { opacity: 0; transform: translateX(-36px) rotate(-16deg); }
+      to { opacity: 1; transform: translateX(0) rotate(-6deg); }
     }
-
     @keyframes fadeUpText {
-      from { opacity: 0; transform: translateY(14px); }
+      from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
     @keyframes loadBar {
       from { width: 0%; }
       to { width: 100%; }
     }
 
-    /* ================= HEADER & MENÚ ================= */
     header {
       position: sticky;
       top: 0;
@@ -121,10 +115,26 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 16px 24px;
-      background: rgba(11, 13, 17, 0.88);
-      backdrop-filter: blur(12px);
+      padding: 14px 24px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
+    }
+
+    .brand-wrap {
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1.1;
     }
 
     .brand {
@@ -133,11 +143,7 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--text);
-      text-decoration: none;
-    }
-
-    .brand span {
-      color: var(--accent);
+      line-height: 1.05;
     }
 
     .header-right {
@@ -151,11 +157,11 @@
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(19, 200, 214, 0.3);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
     }
 
     .menu-btn {
@@ -164,72 +170,67 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
-      color: var(--text);
+      color: var(--text-strong);
       font-size: 1.35rem;
       cursor: pointer;
       display: grid;
       place-items: center;
-      transition: border-color 0.2s, background 0.2s;
     }
 
-    .menu-btn:hover {
-      border-color: var(--accent);
-      background: var(--surface-2);
-    }
+    .menu-btn:hover { background: var(--surface-2); border-color: var(--text); }
 
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.68);
+      background: rgba(28, 29, 28, 0.55);
       z-index: 50;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s;
     }
 
-    .drawer-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
 
     nav.drawer {
       position: fixed;
       top: 0;
-      right: -340px;
-      width: 320px;
-      max-width: 88vw;
+      right: -350px;
+      width: 330px;
+      max-width: 90vw;
       height: 100%;
-      background: var(--surface);
+      background: var(--bg);
       border-left: 1px solid var(--border);
       z-index: 60;
-      padding: 24px;
+      padding: 24px 20px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
+      overflow-y: auto;
       transition: right 0.25s ease;
     }
 
-    nav.drawer.open {
-      right: 0;
-    }
+    nav.drawer.open { right: 0; }
 
     .drawer-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
     }
 
     .drawer-top h2 {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
+      font-weight: 900;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--muted);
+      letter-spacing: 0.12em;
+      color: var(--text-strong);
     }
 
     .close-btn {
-      background: var(--surface-2);
+      background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--text);
+      color: var(--text-strong);
       width: 34px;
       height: 34px;
       border-radius: 8px;
@@ -237,49 +238,97 @@
       font-size: 1rem;
     }
 
-    .drawer input {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 10px;
+    .menu-accordion { display: flex; flex-direction: column; gap: 10px; }
+
+    .menu-group {
       border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.95rem;
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
     }
 
-    .drawer input:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .drawer-links {
+    .menu-parent-btn {
+      width: 100%;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .drawer-links button {
-      text-align: left;
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: 1px solid transparent;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 15px;
+      border: none;
       background: transparent;
-      color: var(--text);
-      font-size: 0.96rem;
+      color: var(--text-strong);
+      font-size: 0.98rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       cursor: pointer;
     }
 
-    .drawer-links button:hover {
-      background: var(--surface-2);
-      border-color: var(--border);
+    .menu-parent-btn:hover { background: var(--surface-2); }
+
+    .menu-arrow {
+      font-size: 0.85rem;
+      color: var(--muted);
+      transition: transform 0.2s ease;
     }
 
-    /* ================= MAIN & SHOWCASE ================= */
-    main {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 28px 20px 64px;
+    .menu-group.open .menu-arrow { transform: rotate(90deg); color: var(--text-strong); }
+
+    .menu-sublist {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px 10px 12px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
     }
+
+    .menu-group.open .menu-sublist { display: flex; }
+
+    .menu-sub-btn {
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .menu-sub-btn:hover {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text-strong);
+    }
+
+    .menu-sub-btn.active-sub {
+      background: var(--text);
+      color: var(--bg);
+      font-weight: 700;
+    }
+
+    .drawer-reset-btn {
+      margin-top: auto;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-strong);
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+    }
+
+    .drawer-reset-btn:hover { background: var(--text); color: var(--bg); }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
 
     .section-header {
       display: flex;
@@ -290,18 +339,43 @@
       margin-bottom: 18px;
     }
 
+    .section-header-left { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
     .section-header h2 {
       font-size: 1.4rem;
-      font-weight: 800;
+      font-weight: 900;
+      color: var(--text-strong);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
-    .section-header p {
+    .section-header p { color: var(--muted); font-size: 0.92rem; }
+
+    .active-filter-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+
+    .clear-filter-link {
+      background: none;
+      border: none;
       color: var(--muted);
-      font-size: 0.92rem;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-decoration: underline;
+      cursor: pointer;
     }
 
     .showcase {
-      background: linear-gradient(145deg, var(--surface) 0%, #10151f 100%);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 24px;
@@ -316,103 +390,73 @@
     }
 
     .showcase-visual {
-      background: var(--surface-2);
+      background: var(--bg);
       border-radius: 14px;
       min-height: 260px;
       display: grid;
       place-items: center;
-      padding: 28px;
+      padding: 20px;
       position: relative;
       border: 1px solid var(--border);
       cursor: pointer;
-      transition: border-color 0.2s, transform 0.2s;
+      overflow: hidden;
     }
 
-    .showcase-visual:hover {
-      border-color: var(--accent);
-      transform: scale(1.01);
-    }
+    .showcase-visual:hover { border-color: var(--text-strong); }
 
     .shoe-badge {
       position: absolute;
       top: 14px;
       left: 14px;
+      z-index: 2;
       font-size: 0.74rem;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       padding: 5px 10px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(19, 200, 214, 0.35);
+      background: var(--surface);
+      color: var(--text-strong);
+      border: 1px solid var(--border);
     }
 
     .click-hint {
       position: absolute;
       bottom: 12px;
       right: 14px;
+      z-index: 2;
       font-size: 0.76rem;
       color: var(--muted);
+      background: rgba(255, 255, 255, 0.85);
+      padding: 2px 8px;
+      border-radius: 999px;
     }
 
-    .shoe-graphic {
-      font-size: 5rem;
-      user-select: none;
-    }
+    .shoe-graphic { font-size: 5rem; user-select: none; }
+    .shoe-img { max-width: 100%; max-height: 200px; object-fit: contain; border-radius: 10px; }
 
-    .tag-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
+    .tag-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
 
     .pill {
       font-size: 0.76rem;
       padding: 4px 10px;
       border-radius: 999px;
-      background: var(--surface-2);
-      color: var(--muted);
+      background: var(--bg);
+      color: var(--text);
       border: 1px solid var(--border);
-      font-weight: 600;
+      font-weight: 700;
     }
 
-    .pill.available {
-      color: #6ce588;
-      border-color: rgba(47, 179, 68, 0.35);
-      background: rgba(47, 179, 68, 0.12);
-    }
+    .pill.sale { background: var(--sale-bg); color: var(--sale-text); border-color: var(--sale-bg); }
+    .pill.available { color: var(--ok-text); border-color: rgba(34, 139, 69, 0.28); background: var(--ok-bg); }
+    .pill.soldout { color: var(--out-text); border-color: rgba(198, 40, 40, 0.25); background: var(--out-bg); }
 
-    .pill.soldout {
-      color: #ff8589;
-      border-color: rgba(229, 72, 77, 0.35);
-      background: rgba(229, 72, 77, 0.12);
-    }
-
-    .showcase-info h3 {
-      font-size: 1.85rem;
-      margin-bottom: 8px;
-    }
-
-    .showcase-info .desc {
-      color: var(--muted);
-      margin-bottom: 16px;
-      font-size: 0.96rem;
-    }
-
-    .showcase-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .price {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: var(--accent);
-    }
+    .showcase-info h3 { font-size: 1.85rem; color: var(--text-strong); margin-bottom: 8px; }
+    .showcase-info .desc { color: var(--muted); margin-bottom: 16px; font-size: 0.96rem; }
+    .showcase-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    .price-group { display: flex; align-items: baseline; gap: 10px; }
+    .price { font-size: 1.5rem; font-weight: 900; color: var(--text-strong); }
+    .old-price { font-size: 0.95rem; color: var(--muted); text-decoration: line-through; }
 
     .pager-controls {
       display: flex;
@@ -428,33 +472,17 @@
       padding: 10px 16px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-weight: 600;
+      background: var(--bg);
+      color: var(--text-strong);
+      font-weight: 700;
       cursor: pointer;
-      transition: border-color 0.2s, transform 0.15s, background 0.2s;
     }
 
-    .btn:hover {
-      border-color: var(--accent);
-    }
+    .btn:hover { border-color: var(--text-strong); background: var(--surface-2); }
+    .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .btn.primary:hover { background: var(--text-strong); border-color: var(--text-strong); }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn.primary {
-      background: var(--accent);
-      color: #061014;
-      border-color: var(--accent);
-    }
-
-    .page-dots {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .page-dots { display: flex; align-items: center; gap: 8px; }
     .dot-btn {
       width: 10px;
       height: 10px;
@@ -463,64 +491,9 @@
       border: 1px solid var(--muted);
       cursor: pointer;
     }
+    .dot-btn.active { background: var(--text-strong); border-color: var(--text-strong); transform: scale(1.2); }
 
-    .dot-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      transform: scale(1.2);
-    }
-
-    /* ================= CATÁLOGO ================= */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-
-    .search-box {
-      flex: 1 1 260px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.95rem;
-    }
-
-    .search-box:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .filter-chip {
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .filter-chip.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .catalog-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
-      gap: 18px;
-    }
+    .catalog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 18px; }
 
     .card {
       background: var(--surface);
@@ -532,61 +505,43 @@
       justify-content: space-between;
       gap: 14px;
       cursor: pointer;
-      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      transition: transform 0.2s, border-color 0.2s;
     }
 
-    .card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(19, 200, 214, 0.55);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-    }
+    .card:hover { transform: translateY(-4px); border-color: var(--text); }
 
     .card-thumb {
-      background: var(--surface-2);
+      background: var(--bg);
+      border: 1px solid var(--border);
       border-radius: 10px;
       height: 140px;
       display: grid;
       place-items: center;
+      padding: 10px;
       font-size: 3.3rem;
       position: relative;
+      overflow: hidden;
     }
+
+    .card-thumb img { max-width: 100%; max-height: 118px; object-fit: contain; border-radius: 8px; }
 
     .card-views-badge {
       position: absolute;
       bottom: 8px;
       right: 10px;
       font-size: 0.72rem;
-      color: var(--muted);
-      background: rgba(11, 13, 17, 0.75);
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
       padding: 2px 8px;
       border-radius: 999px;
     }
 
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .card-brand {
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .card h3 {
-      font-size: 1.08rem;
-      margin-top: 4px;
-    }
-
-    .card-sizes {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card-brand { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 800; }
+    .card h3 { font-size: 1.08rem; color: var(--text-strong); margin-top: 4px; }
+    .card-sizes { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
 
     .card-footer {
       display: flex;
@@ -596,10 +551,7 @@
       border-top: 1px solid var(--border);
     }
 
-    .card-price {
-      font-weight: 800;
-      font-size: 1.08rem;
-    }
+    .card-price { font-weight: 900; color: var(--text-strong); font-size: 1.08rem; }
 
     .empty-state {
       grid-column: 1 / -1;
@@ -611,25 +563,22 @@
       color: var(--muted);
     }
 
-    /* ================= MODAL DE DETALLE DEL TENIS ================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 80;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(6px);
+      background: rgba(28, 29, 28, 0.65);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 18px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
-      background: var(--surface);
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 18px;
       width: 100%;
@@ -649,32 +598,17 @@
       height: 36px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
+      background: var(--surface);
+      color: var(--text-strong);
       font-size: 1.1rem;
       cursor: pointer;
     }
 
-    .modal-close:hover {
-      border-color: var(--accent);
-    }
-
-    .modal-body {
-      display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 24px;
-      align-items: start;
-      margin-top: 8px;
-    }
-
-    .modal-gallery {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .modal-body { display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px; align-items: start; margin-top: 8px; }
+    .modal-gallery { display: flex; flex-direction: column; gap: 12px; }
 
     .modal-main-view {
-      background: var(--surface-2);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       height: 240px;
@@ -683,26 +617,16 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
+      padding: 14px;
     }
 
-    .modal-main-view .big-icon {
-      font-size: 5rem;
-    }
-
-    .modal-main-view .angle-label {
-      font-size: 0.8rem;
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .modal-thumbs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
+    .modal-main-view .big-icon { font-size: 5rem; }
+    .modal-main-view img { max-width: 100%; max-height: 175px; object-fit: contain; border-radius: 8px; }
+    .modal-main-view .angle-label { font-size: 0.8rem; color: var(--text-strong); font-weight: 800; }
+    .modal-thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
     .thumb-btn {
-      background: var(--surface-2);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 6px;
@@ -713,147 +637,128 @@
       align-items: center;
       gap: 4px;
       font-size: 0.72rem;
+      font-weight: 700;
     }
 
-    .thumb-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
+    .thumb-btn.active { border-color: var(--text-strong); background: var(--text); color: var(--bg); }
+    .thumb-btn span.icon { font-size: 1.4rem; }
 
-    .thumb-btn span.icon {
-      font-size: 1.4rem;
-    }
-
-    .modal-details h3 {
-      font-size: 1.65rem;
-      margin: 6px 0 8px;
-    }
-
-    .modal-details p.desc {
-      color: var(--muted);
-      font-size: 0.94rem;
-      margin-bottom: 16px;
-    }
-
-    .detail-block {
-      margin-bottom: 16px;
-    }
-
-    .detail-block h4 {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .size-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .modal-details h3 { font-size: 1.65rem; color: var(--text-strong); margin: 6px 0 8px; }
+    .modal-details p.desc { color: var(--muted); font-size: 0.94rem; margin-bottom: 16px; }
+    .detail-block { margin-bottom: 16px; }
+    .detail-block h4 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; }
+    .size-grid { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .size-chip {
       padding: 7px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
+      background: var(--surface);
+      color: var(--text-strong);
       font-size: 0.84rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .size-chip.selected {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .size-chip.out {
-      opacity: 0.4;
-      text-decoration: line-through;
-      cursor: not-allowed;
-    }
-
-    .specs-list {
-      list-style: none;
-      display: grid;
-      gap: 6px;
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
-
-    .specs-list li strong {
-      color: var(--text);
-    }
+    .size-chip.selected { border-color: var(--text-strong); background: var(--text); color: var(--bg); }
+    .size-chip.out { opacity: 0.42; text-decoration: line-through; cursor: not-allowed; }
+    .specs-list { list-style: none; display: grid; gap: 6px; font-size: 0.88rem; color: var(--muted); }
+    .specs-list li strong { color: var(--text-strong); }
 
     footer {
       text-align: center;
       padding: 28px 20px;
       border-top: 1px solid var(--border);
+      background: var(--surface);
       color: var(--muted);
       font-size: 0.85rem;
     }
 
     @media (max-width: 780px) {
-      .showcase-grid,
-      .modal-body {
-        grid-template-columns: 1fr;
-      }
-      .demo-tag {
-        display: none;
-      }
+      .showcase-grid, .modal-body { grid-template-columns: 1fr; }
+      .demo-tag { display: none; }
     }
   </style>
 </head>
 <body>
-
-  <!-- Pantalla de inicio dinámica -->
   <div class="splash-screen" id="splashScreen">
     <div class="splash-shoe">👟</div>
-    <div class="splash-logo">JOPP<span>ER</span></div>
-    <div class="splash-sub">Sneakers &amp; Street Footwear</div>
+    <div class="splash-kicker">Tenis y Ropa</div>
+    <div class="splash-logo">JOPER</div>
     <div class="splash-bar"><div class="splash-bar-fill"></div></div>
   </div>
 
   <header>
-    <a href="#" class="brand">JOPP<span>ER</span></a>
+    <a href="#" class="brand-wrap">
+      <span class="brand-sub">Tenis y Ropa</span>
+      <span class="brand">JOPER</span>
+    </a>
     <div class="header-right">
       <span class="demo-tag">Catálogo Oficial</span>
       <button class="menu-btn" id="openMenuBtn" aria-label="Abrir menú">☰</button>
     </div>
   </header>
 
-  <!-- Menú desplegable lateral (3 líneas) -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <nav class="drawer" id="navDrawer" aria-label="Menú principal">
+  <nav class="drawer" id="navDrawer" aria-label="Catálogo en menú">
     <div class="drawer-top">
-      <h2>Menú JOPPER</h2>
+      <h2>Catálogo JOPER</h2>
       <button class="close-btn" id="closeMenuBtn" aria-label="Cerrar menú">✕</button>
     </div>
 
-    <input type="search" id="drawerSearch" placeholder="Buscar tenis, sandalias, marcas..." />
+    <div class="menu-accordion" id="menuAccordion">
+      <div class="menu-group open">
+        <button class="menu-parent-btn" type="button"><span>Hombre</span><span class="menu-arrow">▸</span></button>
+        <div class="menu-sublist">
+          <button class="menu-sub-btn" data-genero="hombre" data-label="Hombre · Todo"><span>Todo Hombre</span><span>→</span></button>
+          <button class="menu-sub-btn" data-genero="hombre" data-marca="Nike" data-label="Hombre · Nike"><span>Nike</span><span>→</span></button>
+          <button class="menu-sub-btn" data-genero="hombre" data-marca="Adidas" data-label="Hombre · Adidas"><span>Adidas</span><span>→</span></button>
+          <button class="menu-sub-btn" data-genero="hombre" data-marca="Jordan" data-label="Hombre · Jordan"><span>Jordan</span><span>→</span></button>
+          <button class="menu-sub-btn" data-genero="hombre" data-categoria="sandalias" data-label="Hombre · Sandalias"><span>Sandalias</span><span>→</span></button>
+        </div>
+      </div>
 
-    <div class="drawer-links">
-      <button data-filter="todos">Todo el catálogo</button>
-      <button data-filter="tenis">Tenis urbanos y running</button>
-      <button data-filter="sandalias">Sandalias y slides</button>
-      <button data-filter="disponible">Solo disponibles en tienda</button>
-      <button data-filter="agotado">Agotados / Próximo resurtido</button>
+      <div class="menu-group">
+        <button class="menu-parent-btn" type="button"><span>Mujer</span><span class="menu-arrow">▸</span></button>
+        <div class="menu-sublist">
+          <button class="menu-sub-btn" data-genero="mujer" data-label="Mujer · Todo"><span>Todo Mujer</span><span>→</span></button>
+          <button class="menu-sub-btn" data-genero="mujer" data-marca="Nike" data-label="Mujer · Nike"><span>Nike</span><span>→</span></button>
+          <button class="menu-sub-btn" data-genero="mujer" data-marca="Adidas" data-label="Mujer · Adidas"><span>Adidas</span><span>→</span></button>
+          <button class="menu-sub-btn" data-genero="mujer" data-categoria="sandalias" data-label="Mujer · Sandalias"><span>Sandalias</span><span>→</span></button>
+        </div>
+      </div>
+
+      <div class="menu-group">
+        <button class="menu-parent-btn" type="button"><span>Niños</span><span class="menu-arrow">▸</span></button>
+        <div class="menu-sublist">
+          <button class="menu-sub-btn" data-genero="ninos" data-label="Niños · Todo"><span>Todo Niños</span><span>→</span></button>
+          <button class="menu-sub-btn" data-genero="ninos" data-marca="Nike" data-label="Niños · Nike"><span>Nike</span><span>→</span></button>
+          <button class="menu-sub-btn" data-genero="ninos" data-marca="Adidas" data-label="Niños · Adidas"><span>Adidas</span><span>→</span></button>
+          <button class="menu-sub-btn" data-genero="ninos" data-categoria="sandalias" data-label="Niños · Sandalias"><span>Sandalias</span><span>→</span></button>
+        </div>
+      </div>
+
+      <div class="menu-group">
+        <button class="menu-parent-btn" type="button"><span>Descuentos</span><span class="menu-arrow">▸</span></button>
+        <div class="menu-sublist">
+          <button class="menu-sub-btn" data-descuento="true" data-label="Descuentos · Todos"><span>Todos los descuentos</span><span>→</span></button>
+          <button class="menu-sub-btn" data-descuento="true" data-genero="hombre" data-label="Descuentos · Hombre"><span>Hombre en descuento</span><span>→</span></button>
+          <button class="menu-sub-btn" data-descuento="true" data-genero="mujer" data-label="Descuentos · Mujer"><span>Mujer en descuento</span><span>→</span></button>
+          <button class="menu-sub-btn" data-descuento="true" data-genero="ninos" data-label="Descuentos · Niños"><span>Niños en descuento</span><span>→</span></button>
+        </div>
+      </div>
     </div>
+
+    <button class="drawer-reset-btn" id="drawerResetBtn" type="button">Ver todo el catálogo</button>
   </nav>
 
   <main>
-    <!-- 1. Vista paginada de destacados (arriba) -->
     <section class="showcase" aria-label="Modelos destacados">
       <div class="section-header">
         <h2>Lanzamientos y destacados</h2>
-        <p id="pageIndicator">Página 1 de 3</p>
+        <p id="pageIndicator">Cargando...</p>
       </div>
-
       <div class="showcase-grid" id="showcaseContent"></div>
-
       <div class="pager-controls">
         <button class="btn" id="prevPageBtn">← Anterior</button>
         <div class="page-dots" id="pageDots"></div>
@@ -861,29 +766,21 @@
       </div>
     </section>
 
-    <!-- 2. Catálogo completo (abajo) -->
     <section id="catalogo" aria-label="Catálogo de modelos">
       <div class="section-header">
-        <h2>Modelos disponibles</h2>
-        <p id="resultsCount">Mostrando modelos</p>
-      </div>
-
-      <div class="toolbar">
-        <input type="search" class="search-box" id="catalogSearch" placeholder="Buscar modelo, estilo o categoría (ej. sandalias, Air, runner, court)..." />
-        <div class="filter-group" id="filterGroup">
-          <button class="filter-chip active" data-filter="todos">Todos</button>
-          <button class="filter-chip" data-filter="tenis">Tenis</button>
-          <button class="filter-chip" data-filter="sandalias">Sandalias</button>
-          <button class="filter-chip" data-filter="disponible">Disponibles</button>
-          <button class="filter-chip" data-filter="agotado">Agotados</button>
+        <div class="section-header-left">
+          <h2>Modelos disponibles</h2>
+          <span class="active-filter-bar" id="activeFilterBar" style="display: none;">
+            <span id="activeFilterText"></span>
+            <button class="clear-filter-link" id="clearFilterBtn" type="button">Quitar filtro</button>
+          </span>
         </div>
+        <p id="resultsCount">Cargando modelos...</p>
       </div>
-
       <div class="catalog-grid" id="catalogGrid"></div>
     </section>
   </main>
 
-  <!-- Ventana modal al entrar a un tenis -->
   <div class="modal-backdrop" id="productModal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <button class="modal-close" id="closeModalBtn" aria-label="Cerrar detalle">✕</button>
@@ -892,308 +789,91 @@
   </div>
 
   <footer>
-    JOPPER Footwear — Catálogo digital de exhibición en tienda. Consulta existencias en sucursal.
+    Tenis y Ropa JOPER — Catálogo digital conectado a base de datos. Consulta existencias en sucursal.
   </footer>
 
   <script>
     window.addEventListener("load", () => {
       setTimeout(() => {
         document.getElementById("splashScreen").classList.add("hidden");
-      }, 1900);
+      }, 1600);
     });
 
-    const modelos = [
-      {
-        id: 1,
-        nombre: "Jopper Air Max Pulse",
-        marca: "Nike Line",
-        categoria: "tenis",
-        precio: 2299,
-        color: "Negro / Cian Neón",
-        material: "Malla técnica transpirable y cápsula de aire",
-        estado: "disponible",
-        destacado: true,
-        descripcion: "Amortiguación visible de alto impacto con diseño urbano ligero para uso diario.",
-        tallas: [
-          { num: "25.5", disp: true },
-          { num: "26", disp: true },
-          { num: "26.5", disp: false },
-          { num: "27", disp: true },
-          { num: "28", disp: true }
-        ],
-        vistas: [
-          { label: "Vista Lateral", icon: "👟" },
-          { label: "Perfil Suela", icon: "⚡" },
-          { label: "Detalle Talón", icon: "🛡️" }
-        ]
-      },
-      {
-        id: 2,
-        nombre: "Jopper Forum Court Low",
-        marca: "Adidas Line",
-        categoria: "tenis",
-        precio: 1899,
-        color: "Blanco / Azul Hielo",
-        material: "Piel sintética premium y suela vulcanizada",
-        estado: "disponible",
-        destacado: true,
-        descripcion: "Inspiración clásica de duela adaptada a la calle con ajuste firme en tobillo.",
-        tallas: [
-          { num: "24.5", disp: true },
-          { num: "25", disp: true },
-          { num: "26", disp: true },
-          { num: "27.5", disp: false },
-          { num: "28.5", disp: true }
-        ],
-        vistas: [
-          { label: "Vista Lateral", icon: "👟" },
-          { label: "Vista Superior", icon: "✨" },
-          { label: "Suela Grip", icon: "🧱" }
-        ]
-      },
-      {
-        id: 3,
-        nombre: "Jopper Adilette Cloud Slide",
-        marca: "Adidas Line",
-        categoria: "sandalias",
-        precio: 849,
-        color: "Negro Mate",
-        material: "Espuma EVA ultra suave de secado rápido",
-        estado: "disponible",
-        destacado: true,
-        descripcion: "Plantilla anatómica contorneada para descanso, alberca o uso casual.",
-        tallas: [
-          { num: "24", disp: true },
-          { num: "25", disp: true },
-          { num: "26", disp: true },
-          { num: "27", disp: true },
-          { num: "28", disp: false }
-        ],
-        vistas: [
-          { label: "Vista Superior", icon: "🩴" },
-          { label: "Perfil Espuma", icon: "☁️" },
-          { label: "Suela Antiderrapante", icon: "💧" }
-        ]
-      },
-      {
-        id: 4,
-        nombre: "Jopper Zoom Pegasus Run",
-        marca: "Nike Line",
-        categoria: "tenis",
-        precio: 2450,
-        color: "Gris Humo / Plata",
-        material: "Tejido Flymesh y espuma reactiva",
-        estado: "agotado",
-        destacado: false,
-        descripcion: "Pensado para corredores y entrenamiento intenso con retorno de energía.",
-        tallas: [
-          { num: "26", disp: false },
-          { num: "26.5", disp: false },
-          { num: "27", disp: false },
-          { num: "28", disp: false }
-        ],
-        vistas: [
-          { label: "Vista Lateral", icon: "🏃" },
-          { label: "Amortiguación", icon: "💨" },
-          { label: "Tracción", icon: "⚙️" }
-        ]
-      },
-      {
-        id: 5,
-        nombre: "Jopper Victori One Slide",
-        marca: "Nike Line",
-        categoria: "sandalias",
-        precio: 799,
-        color: "Blanco / Negro",
-        material: "Correa acolchada y espuma ligera",
-        estado: "disponible",
-        destacado: false,
-        descripcion: "Diseño minimalista con borde redondeado para comodidad inmediata.",
-        tallas: [
-          { num: "25", disp: true },
-          { num: "26", disp: true },
-          { num: "27", disp: false },
-          { num: "28", disp: true }
-        ],
-        vistas: [
-          { label: "Vista Principal", icon: "🩴" },
-          { label: "Detalle Correa", icon: "🧵" },
-          { label: "Base", icon: "📐" }
-        ]
-      },
-      {
-        id: 6,
-        nombre: "Jopper Samba OG Street",
-        marca: "Adidas Line",
-        categoria: "tenis",
-        precio: 2150,
-        color: "Negro / Goma Natural",
-        material: "Piel lisa con puntera reforzada en gamuza",
-        estado: "disponible",
-        destacado: false,
-        descripcion: "Perfil bajo atemporal con suela color caramelo de alta durabilidad.",
-        tallas: [
-          { num: "24", disp: true },
-          { num: "25", disp: false },
-          { num: "25.5", disp: true },
-          { num: "26.5", disp: true },
-          { num: "27", disp: true }
-        ],
-        vistas: [
-          { label: "Vista Lateral", icon: "👟" },
-          { label: "Puntera Gamuza", icon: "🎯" },
-          { label: "Suela Caramelo", icon: "🔶" }
-        ]
-      },
-      {
-        id: 7,
-        nombre: "Jopper Dunk Low Retro",
-        marca: "Nike Line",
-        categoria: "tenis",
-        precio: 2199,
-        color: "Cian / Negro / Blanco",
-        material: "Piel lisa y suela clásica de goma",
-        estado: "disponible",
-        destacado: false,
-        descripcion: "Silueta de básquet ochentero con contraste limpio para uso diario y calle.",
-        tallas: [
-          { num: "25", disp: true },
-          { num: "26", disp: true },
-          { num: "27", disp: true },
-          { num: "28", disp: false }
-        ],
-        vistas: [
-          { label: "Vista Lateral", icon: "👟" },
-          { label: "Corte Clásico", icon: "🏀" },
-          { label: "Suela", icon: "⚡" }
-        ]
-      },
-      {
-        id: 8,
-        nombre: "Jopper Ultraboost Light",
-        marca: "Adidas Line",
-        categoria: "tenis",
-        precio: 2899,
-        color: "Negro Carbón / Blanco",
-        material: "Tejido Primeknit y amortiguación ligera",
-        estado: "disponible",
-        destacado: false,
-        descripcion: "Diseñado para distancias largas con pisada suave y buen ajuste al pie.",
-        tallas: [
-          { num: "25.5", disp: true },
-          { num: "26.5", disp: true },
-          { num: "27.5", disp: true },
-          { num: "28.5", disp: true }
-        ],
-        vistas: [
-          { label: "Vista Lateral", icon: "🏃" },
-          { label: "Tejido Superior", icon: "🧵" },
-          { label: "Mediasuela", icon: "💨" }
-        ]
-      },
-      {
-        id: 9,
-        nombre: "Jopper Comfort Slide 2.0",
-        marca: "Jopper Originals",
-        categoria: "sandalias",
-        precio: 699,
-        color: "Azul Marino / Cian",
-        material: "EVA moldeada de una sola pieza",
-        estado: "disponible",
-        destacado: false,
-        descripcion: "Sandalia ligera y fácil de limpiar para descanso o salidas rápidas.",
-        tallas: [
-          { num: "24", disp: true },
-          { num: "25", disp: true },
-          { num: "26", disp: true },
-          { num: "27", disp: true }
-        ],
-        vistas: [
-          { label: "Vista Superior", icon: "🩴" },
-          { label: "Plantilla", icon: "🌊" },
-          { label: "Perfil", icon: "📐" }
-        ]
-      },
-      {
-        id: 10,
-        nombre: "Jopper Jordan 1 Mid SE",
-        marca: "Jordan Line",
-        categoria: "tenis",
-        precio: 2699,
-        color: "Gris / Negro / Cian",
-        material: "Piel y nobuck con suela encapsulada",
-        estado: "agotado",
-        destacado: false,
-        descripcion: "Estilo icónico de media caña con presencia fuerte en vitrina y calle.",
-        tallas: [
-          { num: "26", disp: false },
-          { num: "27", disp: false },
-          { num: "28", disp: false }
-        ],
-        vistas: [
-          { label: "Media Caña", icon: "👟" },
-          { label: "Cuello Tobillo", icon: "🛡️" },
-          { label: "Base", icon: "🔥" }
-        ]
-      }
-    ];
-
-    const destacados = modelos.filter((m) => m.destacado);
+    let modelos = [];
     let currentPage = 0;
-    let activeFilter = "todos";
-    let searchQuery = "";
+    let currentFilter = { genero: null, marca: null, categoria: null, descuento: false, label: null };
 
     const showcaseContent = document.getElementById("showcaseContent");
     const pageIndicator = document.getElementById("pageIndicator");
     const pageDots = document.getElementById("pageDots");
     const catalogGrid = document.getElementById("catalogGrid");
-    const catalogSearch = document.getElementById("catalogSearch");
-    const drawerSearch = document.getElementById("drawerSearch");
     const resultsCount = document.getElementById("resultsCount");
+    const activeFilterBar = document.getElementById("activeFilterBar");
+    const activeFilterText = document.getElementById("activeFilterText");
 
     function formatPrice(num) {
-      return "$" + num.toLocaleString("es-MX") + " MXN";
+      return "$" + Number(num || 0).toLocaleString("es-MX") + " MXN";
     }
 
     function getSizeRange(tallas) {
-      const nums = tallas.map((t) => t.num);
-      return `${nums[0]} - ${nums[nums.length - 1]} MX`;
+      if (!tallas || tallas.length === 0) return "Sin tallas";
+      return `${tallas[0].num} - ${tallas[tallas.length - 1].num} MX`;
+    }
+
+    function formatGenero(g) {
+      if (g === "hombre") return "Hombre";
+      if (g === "mujer") return "Mujer";
+      if (g === "ninos") return "Niños";
+      return g;
+    }
+
+    function renderVisual(vista) {
+      if (vista && vista.img) {
+        return `<img src="${vista.img}" alt="${vista.label}" class="shoe-img" />`;
+      }
+      return `<div class="shoe-graphic">${vista ? vista.icon : "👟"}</div>`;
     }
 
     function renderShowcase() {
-      const item = destacados[currentPage];
+      if (modelos.length === 0) return;
+      const destacados = modelos.filter((m) => m.destacado);
+      const list = destacados.length > 0 ? destacados : [modelos[0]];
+      if (currentPage >= list.length) currentPage = 0;
+
+      const item = list[currentPage];
       const isSoldOut = item.estado === "agotado";
+      const mainVista = item.vistas?.[0] || { label: "Vista Principal", icon: "👟", img: "" };
 
       showcaseContent.innerHTML = `
         <div class="showcase-visual" onclick="openProductModal(${item.id})">
-          <span class="shoe-badge">${item.marca}</span>
-          <div class="shoe-graphic">${item.vistas[0].icon}</div>
+          <span class="shoe-badge">${item.marca} · ${formatGenero(item.genero)}</span>
+          ${renderVisual(mainVista)}
           <span class="click-hint">Clic para ver vistas y tallas →</span>
         </div>
         <div class="showcase-info">
           <div class="tag-row">
             <span class="pill">${item.categoria.toUpperCase()}</span>
-            <span class="pill ${isSoldOut ? "soldout" : "available"}">
-              ${isSoldOut ? "Agotado" : "Disponible"}
-            </span>
+            ${item.descuento ? `<span class="pill sale">DESCUENTO</span>` : ""}
+            <span class="pill ${isSoldOut ? "soldout" : "available"}">${isSoldOut ? "Agotado" : "Disponible"}</span>
             <span class="pill">Tallas: ${getSizeRange(item.tallas)}</span>
           </div>
           <h3>${item.nombre}</h3>
           <p class="desc">${item.descripcion}</p>
           <div class="showcase-actions">
-            <div class="price">${formatPrice(item.precio)}</div>
+            <div class="price-group">
+              <div class="price">${formatPrice(item.precio)}</div>
+              ${item.precioAnterior ? `<span class="old-price">${formatPrice(item.precioAnterior)}</span>` : ""}
+            </div>
             <button class="btn" onclick="openProductModal(${item.id})">Ver modelo y fotos</button>
           </div>
         </div>
       `;
 
-      pageIndicator.textContent = `Página ${currentPage + 1} de ${destacados.length}`;
-
+      pageIndicator.textContent = `Página ${currentPage + 1} de ${list.length}`;
       pageDots.innerHTML = "";
-      destacados.forEach((_, idx) => {
+      list.forEach((_, idx) => {
         const dot = document.createElement("button");
         dot.className = "dot-btn" + (idx === currentPage ? " active" : "");
-        dot.ariaLabel = `Ir a página ${idx + 1}`;
         dot.addEventListener("click", () => {
           currentPage = idx;
           renderShowcase();
@@ -1203,57 +883,58 @@
     }
 
     function renderCatalog() {
-      const q = searchQuery.trim().toLowerCase();
-
       const filtered = modelos.filter((item) => {
-        const matchesFilter =
-          activeFilter === "todos" ||
-          item.categoria === activeFilter ||
-          item.estado === activeFilter;
-
-        const matchesQuery =
-          !q ||
-          item.nombre.toLowerCase().includes(q) ||
-          item.marca.toLowerCase().includes(q) ||
-          item.categoria.toLowerCase().includes(q) ||
-          item.color.toLowerCase().includes(q) ||
-          item.descripcion.toLowerCase().includes(q);
-
-        return matchesFilter && matchesQuery;
+        if (currentFilter.genero && item.genero !== currentFilter.genero) return false;
+        if (currentFilter.marca && item.marca.toLowerCase() !== currentFilter.marca.toLowerCase()) return false;
+        if (currentFilter.categoria && item.categoria !== currentFilter.categoria) return false;
+        if (currentFilter.descuento && !item.descuento) return false;
+        return true;
       });
+
+      if (currentFilter.label) {
+        activeFilterBar.style.display = "inline-flex";
+        activeFilterText.textContent = currentFilter.label;
+      } else {
+        activeFilterBar.style.display = "none";
+        activeFilterText.textContent = "";
+      }
 
       resultsCount.textContent = `${filtered.length} ${filtered.length === 1 ? "modelo" : "modelos"}`;
 
       if (filtered.length === 0) {
-        catalogGrid.innerHTML = `
-          <div class="empty-state">
-            No encontramos modelos con esa búsqueda. Prueba con "tenis", "sandalias", "Air" o limpia el filtro.
-          </div>
-        `;
+        catalogGrid.innerHTML = `<div class="empty-state">No hay modelos en esta subrama por ahora.</div>`;
         return;
       }
 
       catalogGrid.innerHTML = filtered
         .map((item) => {
           const isSoldOut = item.estado === "agotado";
+          const mainV = item.vistas?.[0] || { icon: "👟", img: "" };
+          const thumbHtml = mainV.img ? `<img src="${mainV.img}" alt="${item.nombre}" />` : `<span>${mainV.icon}</span>`;
+
           return `
             <article class="card" onclick="openProductModal(${item.id})">
               <div>
                 <div class="card-thumb">
-                  <span>${item.vistas[0].icon}</span>
-                  <span class="card-views-badge">${item.vistas.length} vistas</span>
+                  ${thumbHtml}
+                  <span class="card-views-badge">${(item.vistas || []).length} vistas</span>
                 </div>
                 <div class="card-top" style="margin-top: 12px;">
-                  <span class="card-brand">${item.marca} · ${item.categoria}</span>
-                  <span class="pill ${isSoldOut ? "soldout" : "available"}">
-                    ${isSoldOut ? "Agotado" : "Disponible"}
-                  </span>
+                  <span class="card-brand">${item.marca} · ${formatGenero(item.genero)}</span>
+                  ${
+                    item.descuento
+                      ? `<span class="pill sale">Oferta</span>`
+                      : `<span class="pill ${isSoldOut ? "soldout" : "available"}">${isSoldOut ? "Agotado" : "Disponible"}</span>`
+                  }
                 </div>
                 <h3>${item.nombre}</h3>
                 <p class="card-sizes">${item.color} · Tallas ${getSizeRange(item.tallas)}</p>
               </div>
               <div class="card-footer">
-                <span class="card-price">${formatPrice(item.precio)}</span>
+                <div class="price-group" style="gap: 6px;">
+                  <span class="card-price">${formatPrice(item.precio)}</span>
+                  ${item.precioAnterior ? `<span class="old-price" style="font-size: 0.8rem;">${formatPrice(item.precioAnterior)}</span>` : ""}
+                </div>
                 <span class="pill">Ver detalle →</span>
               </div>
             </article>
@@ -1265,21 +946,26 @@
     const productModal = document.getElementById("productModal");
     const modalContent = document.getElementById("modalContent");
 
+    function renderModalMain(v) {
+      if (v.img) {
+        return `<img src="${v.img}" alt="${v.label}" /><span class="angle-label">${v.label}</span>`;
+      }
+      return `<span class="big-icon">${v.icon}</span><span class="angle-label">${v.label}</span>`;
+    }
+
     function openProductModal(id) {
       const item = modelos.find((m) => m.id === id);
       if (!item) return;
 
       const isSoldOut = item.estado === "agotado";
+      const vistas = item.vistas && item.vistas.length > 0 ? item.vistas : [{ label: "Vista Principal", icon: "👟", img: "" }];
 
       modalContent.innerHTML = `
         <div class="modal-body">
           <div class="modal-gallery">
-            <div class="modal-main-view" id="modalMainView">
-              <span class="big-icon">${item.vistas[0].icon}</span>
-              <span class="angle-label">${item.vistas[0].label}</span>
-            </div>
+            <div class="modal-main-view" id="modalMainView">${renderModalMain(vistas[0])}</div>
             <div class="modal-thumbs" id="modalThumbs">
-              ${item.vistas
+              ${vistas
                 .map(
                   (v, idx) => `
                   <button class="thumb-btn ${idx === 0 ? "active" : ""}" data-idx="${idx}">
@@ -1295,19 +981,21 @@
           <div class="modal-details">
             <div class="tag-row">
               <span class="pill">${item.marca}</span>
-              <span class="pill">${item.categoria.toUpperCase()}</span>
-              <span class="pill ${isSoldOut ? "soldout" : "available"}">
-                ${isSoldOut ? "Agotado" : "Disponible"}
-              </span>
+              <span class="pill">${formatGenero(item.genero)}</span>
+              ${item.descuento ? `<span class="pill sale">EN DESCUENTO</span>` : ""}
+              <span class="pill ${isSoldOut ? "soldout" : "available"}">${isSoldOut ? "Agotado" : "Disponible"}</span>
             </div>
             <h3>${item.nombre}</h3>
-            <div class="price" style="margin-bottom: 10px;">${formatPrice(item.precio)}</div>
+            <div class="price-group" style="margin-bottom: 10px;">
+              <div class="price">${formatPrice(item.precio)}</div>
+              ${item.precioAnterior ? `<span class="old-price">${formatPrice(item.precioAnterior)}</span>` : ""}
+            </div>
             <p class="desc">${item.descripcion}</p>
 
             <div class="detail-block">
               <h4>Tallas en tienda (MX)</h4>
               <div class="size-grid" id="modalSizeGrid">
-                ${item.tallas
+                ${(item.tallas || [])
                   .map(
                     (t) => `
                     <button class="size-chip ${t.disp ? "" : "out"}" ${t.disp ? "" : "disabled"}>
@@ -1322,6 +1010,7 @@
             <div class="detail-block">
               <h4>Ficha del modelo</h4>
               <ul class="specs-list">
+                <li><strong>Línea:</strong> ${formatGenero(item.genero)} · ${item.categoria.toUpperCase()}</li>
                 <li><strong>Colorway:</strong> ${item.color}</li>
                 <li><strong>Material:</strong> ${item.material}</li>
                 <li><strong>Estado:</strong> ${isSoldOut ? "Sin unidades disponibles por el momento" : "En exhibición y venta en tienda"}</li>
@@ -1337,11 +1026,7 @@
         btn.addEventListener("click", () => {
           thumbs.forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
-          const v = item.vistas[Number(btn.dataset.idx)];
-          mainView.innerHTML = `
-            <span class="big-icon">${v.icon}</span>
-            <span class="angle-label">${v.label}</span>
-          `;
+          mainView.innerHTML = renderModalMain(vistas[Number(btn.dataset.idx)]);
         });
       });
 
@@ -1356,86 +1041,99 @@
       productModal.classList.add("open");
     }
 
-    function closeProductModal() {
-      productModal.classList.remove("open");
-    }
-
+    function closeProductModal() { productModal.classList.remove("open"); }
     document.getElementById("closeModalBtn").addEventListener("click", closeProductModal);
-    productModal.addEventListener("click", (e) => {
-      if (e.target === productModal) closeProductModal();
-    });
+    productModal.addEventListener("click", (e) => { if (e.target === productModal) closeProductModal(); });
 
-    function setFilter(filterName) {
-      activeFilter = filterName;
-      document.querySelectorAll(".filter-chip").forEach((chip) => {
-        chip.classList.toggle("active", chip.dataset.filter === filterName);
-      });
+    function applyMenuFilter(opts, clickedBtn) {
+      currentFilter = {
+        genero: opts.genero || null,
+        marca: opts.marca || null,
+        categoria: opts.categoria || null,
+        descuento: Boolean(opts.descuento),
+        label: opts.label || null
+      };
+      document.querySelectorAll(".menu-sub-btn").forEach((b) => b.classList.remove("active-sub"));
+      if (clickedBtn) clickedBtn.classList.add("active-sub");
       renderCatalog();
     }
 
-    function syncSearch(value) {
-      searchQuery = value;
-      catalogSearch.value = value;
-      drawerSearch.value = value;
+    function resetAllFilters() {
+      currentFilter = { genero: null, marca: null, categoria: null, descuento: false, label: null };
+      document.querySelectorAll(".menu-sub-btn").forEach((b) => b.classList.remove("active-sub"));
       renderCatalog();
     }
 
-    document.getElementById("prevPageBtn").addEventListener("click", () => {
-      currentPage = (currentPage - 1 + destacados.length) % destacados.length;
-      renderShowcase();
+    document.querySelectorAll(".menu-parent-btn").forEach((parentBtn) => {
+      parentBtn.addEventListener("click", () => parentBtn.closest(".menu-group").classList.toggle("open"));
     });
 
-    document.getElementById("nextPageBtn").addEventListener("click", () => {
-      currentPage = (currentPage + 1) % destacados.length;
-      renderShowcase();
-    });
-
-    document.getElementById("filterGroup").addEventListener("click", (e) => {
-      if (e.target.classList.contains("filter-chip")) {
-        setFilter(e.target.dataset.filter);
-      }
-    });
-
-    catalogSearch.addEventListener("input", (e) => syncSearch(e.target.value));
-    drawerSearch.addEventListener("input", (e) => {
-      syncSearch(e.target.value);
-      document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
-    });
-
-    const navDrawer = document.getElementById("navDrawer");
-    const drawerBackdrop = document.getElementById("drawerBackdrop");
-
-    function openDrawer() {
-      navDrawer.classList.add("open");
-      drawerBackdrop.classList.add("open");
-    }
-
-    function closeDrawer() {
-      navDrawer.classList.remove("open");
-      drawerBackdrop.classList.remove("open");
-    }
-
-    document.getElementById("openMenuBtn").addEventListener("click", openDrawer);
-    document.getElementById("closeMenuBtn").addEventListener("click", closeDrawer);
-    drawerBackdrop.addEventListener("click", closeDrawer);
-
-    document.querySelectorAll(".drawer-links button").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        setFilter(btn.dataset.filter);
+    document.querySelectorAll(".menu-sub-btn").forEach((subBtn) => {
+      subBtn.addEventListener("click", () => {
+        applyMenuFilter(
+          {
+            genero: subBtn.dataset.genero || null,
+            marca: subBtn.dataset.marca || null,
+            categoria: subBtn.dataset.categoria || null,
+            descuento: subBtn.dataset.descuento === "true",
+            label: subBtn.dataset.label || null
+          },
+          subBtn
+        );
         closeDrawer();
         document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
       });
     });
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        closeProductModal();
-        closeDrawer();
-      }
+    document.getElementById("drawerResetBtn").addEventListener("click", () => {
+      resetAllFilters();
+      closeDrawer();
+      document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
     });
 
-    renderShowcase();
-    renderCatalog();
+    document.getElementById("clearFilterBtn").addEventListener("click", resetAllFilters);
+
+    document.getElementById("prevPageBtn").addEventListener("click", () => {
+      const destacados = modelos.filter((m) => m.destacado);
+      const len = destacados.length || 1;
+      currentPage = (currentPage - 1 + len) % len;
+      renderShowcase();
+    });
+
+    document.getElementById("nextPageBtn").addEventListener("click", () => {
+      const destacados = modelos.filter((m) => m.destacado);
+      const len = destacados.length || 1;
+      currentPage = (currentPage + 1) % len;
+      renderShowcase();
+    });
+
+    const navDrawer = document.getElementById("navDrawer");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+
+    function openDrawer() { navDrawer.classList.add("open"); drawerBackdrop.classList.add("open"); }
+    function closeDrawer() { navDrawer.classList.remove("open"); drawerBackdrop.classList.remove("open"); }
+
+    document.getElementById("openMenuBtn").addEventListener("click", openDrawer);
+    document.getElementById("closeMenuBtn").addEventListener("click", closeDrawer);
+    drawerBackdrop.addEventListener("click", closeDrawer);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeProductModal(); closeDrawer(); }
+    });
+
+    async function cargarCatalogoDesdeApi() {
+      try {
+        const res = await fetch("/api/modelos");
+        if (!res.ok) throw new Error("Error al cargar catálogo");
+        modelos = await res.json();
+        renderShowcase();
+        renderCatalog();
+      } catch (err) {
+        catalogGrid.innerHTML = `<div class="empty-state">No se pudo conectar con el servidor de JOPER. Verifica que node server.js esté corriendo.</div>`;
+      }
+    }
+
+    cargarCatalogoDesdeApi();
   </script>
 </body>
 </html>
