@@ -1,5 +1,6 @@
 require("dotenv").config();
 const path = require("path");
+const fs = require("fs");
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -8,6 +9,31 @@ const Modelo = require("./models/modelo");
 const app = express();
 const PORT = process.env.PORT || 5500;
 const ADMIN_KEY = process.env.ADMIN_KEY || "joper2026";
+const TIENDA_FILE = path.join(__dirname, "tienda-config.json");
+
+const tiendaDefault = {
+  direccion: "",
+  fotoUrl: "",
+  mapaUrl: "",
+  whatsapp: ""
+};
+
+let TiendaModel = null;
+if (mongoose.models.Tienda) {
+  TiendaModel = mongoose.model("Tienda");
+} else {
+  const tiendaSchema = new mongoose.Schema(
+    {
+      clave: { type: String, default: "principal", unique: true },
+      direccion: { type: String, default: "" },
+      fotoUrl: { type: String, default: "" },
+      mapaUrl: { type: String, default: "" },
+      whatsapp: { type: String, default: "" }
+    },
+    { timestamps: true }
+  );
+  TiendaModel = mongoose.model("Tienda", tiendaSchema);
+}
 
 app.use(cors());
 app.use(express.json({ limit: "6mb" }));
@@ -111,6 +137,73 @@ async function seedSiVacio() {
     console.log("Base de datos JOPER inicializada con modelos base.");
   }
 }
+
+function leerTiendaLocal() {
+  try {
+    if (!fs.existsSync(TIENDA_FILE)) return { ...tiendaDefault };
+    return { ...tiendaDefault, ...JSON.parse(fs.readFileSync(TIENDA_FILE, "utf8")) };
+  } catch {
+    return { ...tiendaDefault };
+  }
+}
+
+function guardarTiendaLocal(datos) {
+  fs.writeFileSync(TIENDA_FILE, JSON.stringify(datos, null, 2), "utf8");
+}
+
+async function obtenerDatosTienda() {
+  if (mongoose.connection.readyState === 1) {
+    const doc = await TiendaModel.findOne({ clave: "principal" }).lean();
+    if (doc) {
+      return {
+        direccion: doc.direccion || "",
+        fotoUrl: doc.fotoUrl || "",
+        mapaUrl: doc.mapaUrl || "",
+        whatsapp: doc.whatsapp || ""
+      };
+    }
+  }
+  return leerTiendaLocal();
+}
+
+async function guardarDatosTienda(payload) {
+  const limpio = {
+    direccion: String(payload.direccion || "").trim(),
+    fotoUrl: String(payload.fotoUrl || "").trim(),
+    mapaUrl: String(payload.mapaUrl || "").trim(),
+    whatsapp: String(payload.whatsapp || "").trim()
+  };
+
+  if (mongoose.connection.readyState === 1) {
+    await TiendaModel.findOneAndUpdate(
+      { clave: "principal" },
+      { $set: { clave: "principal", ...limpio } },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    );
+  } else {
+    guardarTiendaLocal(limpio);
+  }
+
+  return limpio;
+}
+
+app.get("/api/tienda", async (req, res) => {
+  try {
+    const datos = await obtenerDatosTienda();
+    res.json(datos);
+  } catch (err) {
+    res.status(500).json({ error: "Error al obtener datos de la tienda" });
+  }
+});
+
+app.put("/api/tienda", verificarAdmin, async (req, res) => {
+  try {
+    const guardado = await guardarDatosTienda(req.body || {});
+    res.json(guardado);
+  } catch (err) {
+    res.status(400).json({ error: "Error al guardar datos de la tienda", detalle: err.message });
+  }
+});
 
 app.get("/api/modelos", async (req, res) => {
   try {

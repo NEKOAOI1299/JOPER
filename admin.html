@@ -215,6 +215,37 @@
 
     .feedback { font-size: 0.86rem; font-weight: 700; color: var(--ok-text); }
 
+    .store-section {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    .store-section-head {
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .store-section-head h2 {
+      font-size: 1.2rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--text-strong);
+    }
+
+    .store-section-head p {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .help-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
     @media (max-width: 860px) {
       .admin-grid { grid-template-columns: 1fr; }
       .model-list { max-height: 190px; }
@@ -247,7 +278,7 @@
   <main id="adminMain">
     <div class="admin-top">
       <div>
-        <h1>Inventario y Edición de Modelos</h1>
+        <h1>Edición de Modelos</h1>
         <p>Conectado a MongoDB vía API. Todo lo que guardes aquí se refleja en <strong>index.html</strong>.</p>
       </div>
       <div class="header-actions">
@@ -340,7 +371,7 @@
           <div class="field full">
             <div class="checks-row">
               <label><input type="checkbox" id="fDestacado" /> Mostrar en destacados</label>
-              <label><input type="checkbox" id="fDescuento" /> Marcar descuento</label>
+              <label><input type="checkbox" id="fDescuento" /> Marcar descuento en este modelo</label>
             </div>
           </div>
         </div>
@@ -351,13 +382,66 @@
         </div>
       </form>
     </div>
+
+    <section class="store-section" aria-label="Configuración de Encuéntranos">
+      <div class="store-section-head">
+        <h2>Encuéntranos — Ubicación, Foto, Mapa y WhatsApp</h2>
+        <p>Edita aquí la información que se muestra en la ventana <strong>Encuéntranos</strong> de <strong>index.html</strong>.</p>
+      </div>
+
+      <form id="storeForm">
+        <div class="form-grid">
+          <div class="field full">
+            <label for="tDireccion">Dónde nos ubicamos (dirección de la tienda)</label>
+            <textarea id="tDireccion" rows="2" placeholder="Ej. Av. Principal #123, Col. Centro, Manzanillo, Colima"></textarea>
+          </div>
+
+          <div class="field full">
+            <label>Foto de ubicación o fachada</label>
+            <div class="photo-box">
+              <div class="photo-preview" id="storePhotoPreview">🏪</div>
+              <div class="photo-controls">
+                <input type="file" id="storePhotoFile" accept="image/*" />
+                <input type="text" id="storePhotoUrl" placeholder="O pega una URL o ruta de foto de la fachada/ubicación" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tMapaUrl">Enlace o mapa de ubicación (Google Maps)</label>
+            <input type="text" id="tMapaUrl" placeholder="Pega enlace de Google Maps o enlace embed" />
+            <span class="help-note">Puedes pegar un enlace de Google Maps o una URL embed (si es embed, se mostrará el mapa directo).</span>
+          </div>
+
+          <div class="field">
+            <label for="tWhatsapp">Número de WhatsApp de la tienda</label>
+            <input type="text" id="tWhatsapp" placeholder="Ej. 5213141234567" />
+            <span class="help-note">Incluye código de país y lada sin espacios ni símbolos (ej. 521314...).</span>
+          </div>
+        </div>
+
+        <div class="save-bar">
+          <span class="feedback" id="storeFeedback"></span>
+          <button type="submit" class="btn primary">Guardar datos de Encuéntranos</button>
+        </div>
+      </form>
+    </section>
   </main>
 
   <script>
+    const TIENDA_STORAGE_KEY = "joper_encuentranos_v1";
+    const TIENDA_DEFAULT = {
+      direccion: "",
+      fotoUrl: "",
+      mapaUrl: "",
+      whatsapp: ""
+    };
+
     let modelos = [];
     let selectedId = null;
     let draftSizes = [];
     let draftPhoto = "";
+    let draftStorePhoto = "";
     let adminKey = sessionStorage.getItem("joper_admin_key") || "";
 
     const lockScreen = document.getElementById("lockScreen");
@@ -371,6 +455,78 @@
     const photoFile = document.getElementById("photoFile");
     const feedback = document.getElementById("feedback");
 
+    const tDireccion = document.getElementById("tDireccion");
+    const tMapaUrl = document.getElementById("tMapaUrl");
+    const tWhatsapp = document.getElementById("tWhatsapp");
+    const storePhotoPreview = document.getElementById("storePhotoPreview");
+    const storePhotoUrl = document.getElementById("storePhotoUrl");
+    const storePhotoFile = document.getElementById("storePhotoFile");
+    const storeFeedback = document.getElementById("storeFeedback");
+
+    function loadTiendaForm() {
+      let data = { ...TIENDA_DEFAULT };
+      try {
+        const raw = localStorage.getItem(TIENDA_STORAGE_KEY);
+        if (raw) data = { ...data, ...JSON.parse(raw) };
+      } catch {}
+
+      tDireccion.value = data.direccion || "";
+      tMapaUrl.value = data.mapaUrl || "";
+      tWhatsapp.value = data.whatsapp || "";
+      draftStorePhoto = data.fotoUrl || "";
+      storePhotoUrl.value = draftStorePhoto.startsWith("data:") ? "" : draftStorePhoto;
+      storePhotoFile.value = "";
+      renderStorePreview(draftStorePhoto);
+    }
+
+    function renderStorePreview(src) {
+      storePhotoPreview.innerHTML = src ? `<img src="${src}" alt="Vista fachada" />` : "🏪";
+    }
+
+    storePhotoUrl.addEventListener("input", () => {
+      draftStorePhoto = storePhotoUrl.value.trim();
+      renderStorePreview(draftStorePhoto);
+    });
+
+    storePhotoFile.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        draftStorePhoto = String(reader.result || "");
+        storePhotoUrl.value = "";
+        renderStorePreview(draftStorePhoto);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("storeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        direccion: tDireccion.value.trim(),
+        fotoUrl: draftStorePhoto,
+        mapaUrl: tMapaUrl.value.trim(),
+        whatsapp: tWhatsapp.value.trim()
+      };
+
+      localStorage.setItem(TIENDA_STORAGE_KEY, JSON.stringify(payload));
+
+      try {
+        await fetch("/api/tienda", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-key": adminKey
+          },
+          body: JSON.stringify(payload)
+        });
+      } catch {
+        // Guardado en localStorage
+      }
+
+      storeFeedback.textContent = "Datos de Encuéntranos guardados. Ya puedes verlos en index.html.";
+    });
+
     async function fetchModelos() {
       const res = await fetch("/api/modelos");
       if (!res.ok) throw new Error("Error al cargar modelos");
@@ -380,6 +536,7 @@
 
     async function unlockPanel() {
       await fetchModelos();
+      loadTiendaForm();
       lockScreen.style.display = "none";
       adminMain.classList.add("unlocked");
       lockBtn.style.display = "inline-flex";
@@ -390,12 +547,7 @@
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const claveCandidata = document.getElementById("passInput").value.trim();
-      const testRes = await fetch("/api/modelos/reset", {
-        method: "POST",
-        headers: { "x-admin-key": claveCandidata }
-      }).catch(() => null);
 
-      // Verificamos clave con una petición de prueba sin alterar datos si no es válida
       const checkRes = await fetch("/api/modelos/999999", {
         method: "PUT",
         headers: { "Content-Type": "application/json", "x-admin-key": claveCandidata },
@@ -516,6 +668,8 @@
       if (!actual) return;
 
       const prevAnt = Number(document.getElementById("fPrecioAnterior").value);
+      const descuentoSoloEsteModelo = Boolean(document.getElementById("fDescuento").checked);
+
       const payload = {
         nombre: document.getElementById("fNombre").value.trim(),
         marca: document.getElementById("fMarca").value.trim(),
@@ -527,8 +681,8 @@
         estado: document.getElementById("fEstado").value,
         material: document.getElementById("fMaterial").value.trim(),
         descripcion: document.getElementById("fDesc").value.trim(),
-        destacado: document.getElementById("fDestacado").checked,
-        descuento: document.getElementById("fDescuento").checked,
+        destacado: Boolean(document.getElementById("fDestacado").checked),
+        descuento: descuentoSoloEsteModelo,
         tallas: structuredClone(draftSizes),
         vistas: (actual.vistas || []).map((v, i) => (i === 0 ? { ...v, img: draftPhoto } : v))
       };

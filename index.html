@@ -204,7 +204,7 @@
       padding: 24px 20px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
       overflow-y: auto;
       transition: right 0.25s ease;
     }
@@ -238,77 +238,48 @@
       font-size: 1rem;
     }
 
-    .menu-accordion { display: flex; flex-direction: column; gap: 10px; }
-
-    .menu-group {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface);
-      overflow: hidden;
+    .menu-clean-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .menu-parent-btn {
+    .menu-nav-btn {
       width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 13px 15px;
-      border: none;
-      background: transparent;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--text-strong);
       font-size: 0.98rem;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     }
 
-    .menu-parent-btn:hover { background: var(--surface-2); }
-
-    .menu-arrow {
-      font-size: 0.85rem;
-      color: var(--muted);
-      transition: transform 0.2s ease;
+    .menu-nav-btn:hover {
+      background: var(--surface-2);
+      border-color: var(--text-strong);
     }
 
-    .menu-group.open .menu-arrow { transform: rotate(90deg); color: var(--text-strong); }
-
-    .menu-sublist {
-      display: none;
-      flex-direction: column;
-      gap: 4px;
-      padding: 4px 10px 12px;
-      background: var(--bg);
-      border-top: 1px solid var(--border);
-    }
-
-    .menu-group.open .menu-sublist { display: flex; }
-
-    .menu-sub-btn {
-      text-align: left;
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text);
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .menu-sub-btn:hover {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--text-strong);
-    }
-
-    .menu-sub-btn.active-sub {
-      background: var(--text);
+    .menu-nav-btn.active-filter {
+      background: var(--text-strong);
       color: var(--bg);
-      font-weight: 700;
+      border-color: var(--text-strong);
+    }
+
+    .menu-nav-btn.encuentranos-btn {
+      margin-top: 6px;
+      background: var(--bg);
+      border-color: var(--text-strong);
+    }
+
+    .menu-nav-btn.encuentranos-btn:hover {
+      background: var(--text-strong);
+      color: var(--bg);
     }
 
     .drawer-reset-btn {
@@ -476,6 +447,11 @@
       color: var(--text-strong);
       font-weight: 700;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
     .btn:hover { border-color: var(--text-strong); background: var(--surface-2); }
@@ -665,6 +641,110 @@
     .specs-list { list-style: none; display: grid; gap: 6px; font-size: 0.88rem; color: var(--muted); }
     .specs-list li strong { color: var(--text-strong); }
 
+    .encuentranos-header {
+      margin-bottom: 16px;
+      padding-right: 40px;
+    }
+
+    .encuentranos-header h3 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--text-strong);
+    }
+
+    .encuentranos-header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .encuentranos-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .encuentranos-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .encuentranos-box h4 {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .encuentranos-address {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-strong);
+    }
+
+    .encuentranos-photo {
+      width: 100%;
+      height: 190px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+      padding: 10px;
+    }
+
+    .encuentranos-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .encuentranos-map {
+      width: 100%;
+      height: 190px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    .encuentranos-map iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .encuentranos-map-placeholder {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .encuentranos-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
     footer {
       text-align: center;
       padding: 28px 20px;
@@ -675,7 +755,7 @@
     }
 
     @media (max-width: 780px) {
-      .showcase-grid, .modal-body { grid-template-columns: 1fr; }
+      .showcase-grid, .modal-body, .encuentranos-grid { grid-template-columns: 1fr; }
       .demo-tag { display: none; }
     }
   </style>
@@ -706,47 +786,12 @@
       <button class="close-btn" id="closeMenuBtn" aria-label="Cerrar menú">✕</button>
     </div>
 
-    <div class="menu-accordion" id="menuAccordion">
-      <div class="menu-group open">
-        <button class="menu-parent-btn" type="button"><span>Hombre</span><span class="menu-arrow">▸</span></button>
-        <div class="menu-sublist">
-          <button class="menu-sub-btn" data-genero="hombre" data-label="Hombre · Todo"><span>Todo Hombre</span><span>→</span></button>
-          <button class="menu-sub-btn" data-genero="hombre" data-marca="Nike" data-label="Hombre · Nike"><span>Nike</span><span>→</span></button>
-          <button class="menu-sub-btn" data-genero="hombre" data-marca="Adidas" data-label="Hombre · Adidas"><span>Adidas</span><span>→</span></button>
-          <button class="menu-sub-btn" data-genero="hombre" data-marca="Jordan" data-label="Hombre · Jordan"><span>Jordan</span><span>→</span></button>
-          <button class="menu-sub-btn" data-genero="hombre" data-categoria="sandalias" data-label="Hombre · Sandalias"><span>Sandalias</span><span>→</span></button>
-        </div>
-      </div>
-
-      <div class="menu-group">
-        <button class="menu-parent-btn" type="button"><span>Mujer</span><span class="menu-arrow">▸</span></button>
-        <div class="menu-sublist">
-          <button class="menu-sub-btn" data-genero="mujer" data-label="Mujer · Todo"><span>Todo Mujer</span><span>→</span></button>
-          <button class="menu-sub-btn" data-genero="mujer" data-marca="Nike" data-label="Mujer · Nike"><span>Nike</span><span>→</span></button>
-          <button class="menu-sub-btn" data-genero="mujer" data-marca="Adidas" data-label="Mujer · Adidas"><span>Adidas</span><span>→</span></button>
-          <button class="menu-sub-btn" data-genero="mujer" data-categoria="sandalias" data-label="Mujer · Sandalias"><span>Sandalias</span><span>→</span></button>
-        </div>
-      </div>
-
-      <div class="menu-group">
-        <button class="menu-parent-btn" type="button"><span>Niños</span><span class="menu-arrow">▸</span></button>
-        <div class="menu-sublist">
-          <button class="menu-sub-btn" data-genero="ninos" data-label="Niños · Todo"><span>Todo Niños</span><span>→</span></button>
-          <button class="menu-sub-btn" data-genero="ninos" data-marca="Nike" data-label="Niños · Nike"><span>Nike</span><span>→</span></button>
-          <button class="menu-sub-btn" data-genero="ninos" data-marca="Adidas" data-label="Niños · Adidas"><span>Adidas</span><span>→</span></button>
-          <button class="menu-sub-btn" data-genero="ninos" data-categoria="sandalias" data-label="Niños · Sandalias"><span>Sandalias</span><span>→</span></button>
-        </div>
-      </div>
-
-      <div class="menu-group">
-        <button class="menu-parent-btn" type="button"><span>Descuentos</span><span class="menu-arrow">▸</span></button>
-        <div class="menu-sublist">
-          <button class="menu-sub-btn" data-descuento="true" data-label="Descuentos · Todos"><span>Todos los descuentos</span><span>→</span></button>
-          <button class="menu-sub-btn" data-descuento="true" data-genero="hombre" data-label="Descuentos · Hombre"><span>Hombre en descuento</span><span>→</span></button>
-          <button class="menu-sub-btn" data-descuento="true" data-genero="mujer" data-label="Descuentos · Mujer"><span>Mujer en descuento</span><span>→</span></button>
-          <button class="menu-sub-btn" data-descuento="true" data-genero="ninos" data-label="Descuentos · Niños"><span>Niños en descuento</span><span>→</span></button>
-        </div>
-      </div>
+    <div class="menu-clean-list">
+      <button class="menu-nav-btn filter-main-btn" type="button" data-filter="hombre">Hombre</button>
+      <button class="menu-nav-btn filter-main-btn" type="button" data-filter="mujer">Mujer</button>
+      <button class="menu-nav-btn filter-main-btn" type="button" data-filter="ninos">Niños</button>
+      <button class="menu-nav-btn filter-main-btn" type="button" data-filter="descuentos">Descuentos</button>
+      <button class="menu-nav-btn encuentranos-btn" type="button" id="openEncuentranosBtn">Encuéntranos</button>
     </div>
 
     <button class="drawer-reset-btn" id="drawerResetBtn" type="button">Ver todo el catálogo</button>
@@ -788,11 +833,30 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="encuentranosModal" role="dialog" aria-modal="true" aria-labelledby="encuentranosTitle">
+    <div class="modal-card">
+      <button class="modal-close" id="closeEncuentranosBtn" aria-label="Cerrar ubicación y contacto">✕</button>
+      <div class="encuentranos-header">
+        <h3 id="encuentranosTitle">Encuéntranos</h3>
+        <p>Ubicación de la tienda, fachada, mapa y contacto directo.</p>
+      </div>
+      <div id="encuentranosContent"></div>
+    </div>
+  </div>
+
   <footer>
     Tenis y Ropa JOPER — Catálogo digital conectado a base de datos. Consulta existencias en sucursal.
   </footer>
 
   <script>
+    const TIENDA_STORAGE_KEY = "joper_encuentranos_v1";
+    const TIENDA_DEFAULT = {
+      direccion: "Configura la ubicación de la tienda desde el panel de administración.",
+      fotoUrl: "",
+      mapaUrl: "",
+      whatsapp: ""
+    };
+
     window.addEventListener("load", () => {
       setTimeout(() => {
         document.getElementById("splashScreen").classList.add("hidden");
@@ -801,7 +865,32 @@
 
     let modelos = [];
     let currentPage = 0;
-    let currentFilter = { genero: null, marca: null, categoria: null, descuento: false, label: null };
+    let currentFilter = { tipo: null, label: null };
+    let datosTienda = loadTiendaData();
+
+    function loadTiendaData() {
+      try {
+        const raw = localStorage.getItem(TIENDA_STORAGE_KEY);
+        if (!raw) return { ...TIENDA_DEFAULT };
+        return { ...TIENDA_DEFAULT, ...JSON.parse(raw) };
+      } catch {
+        return { ...TIENDA_DEFAULT };
+      }
+    }
+
+    async function syncTiendaDesdeApi() {
+      try {
+        const res = await fetch("/api/tienda");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data === "object") {
+          datosTienda = { ...TIENDA_DEFAULT, ...data };
+          localStorage.setItem(TIENDA_STORAGE_KEY, JSON.stringify(datosTienda));
+        }
+      } catch {
+        // Usa datos en localStorage si aún no existe ruta /api/tienda
+      }
+    }
 
     const showcaseContent = document.getElementById("showcaseContent");
     const pageIndicator = document.getElementById("pageIndicator");
@@ -884,11 +973,9 @@
 
     function renderCatalog() {
       const filtered = modelos.filter((item) => {
-        if (currentFilter.genero && item.genero !== currentFilter.genero) return false;
-        if (currentFilter.marca && item.marca.toLowerCase() !== currentFilter.marca.toLowerCase()) return false;
-        if (currentFilter.categoria && item.categoria !== currentFilter.categoria) return false;
-        if (currentFilter.descuento && !item.descuento) return false;
-        return true;
+        if (!currentFilter.tipo) return true;
+        if (currentFilter.tipo === "descuentos") return Boolean(item.descuento);
+        return item.genero === currentFilter.tipo;
       });
 
       if (currentFilter.label) {
@@ -902,7 +989,7 @@
       resultsCount.textContent = `${filtered.length} ${filtered.length === 1 ? "modelo" : "modelos"}`;
 
       if (filtered.length === 0) {
-        catalogGrid.innerHTML = `<div class="empty-state">No hay modelos en esta subrama por ahora.</div>`;
+        catalogGrid.innerHTML = `<div class="empty-state">No hay modelos en esta sección por ahora.</div>`;
         return;
       }
 
@@ -1045,41 +1132,119 @@
     document.getElementById("closeModalBtn").addEventListener("click", closeProductModal);
     productModal.addEventListener("click", (e) => { if (e.target === productModal) closeProductModal(); });
 
-    function applyMenuFilter(opts, clickedBtn) {
-      currentFilter = {
-        genero: opts.genero || null,
-        marca: opts.marca || null,
-        categoria: opts.categoria || null,
-        descuento: Boolean(opts.descuento),
-        label: opts.label || null
-      };
-      document.querySelectorAll(".menu-sub-btn").forEach((b) => b.classList.remove("active-sub"));
-      if (clickedBtn) clickedBtn.classList.add("active-sub");
+    const encuentranosModal = document.getElementById("encuentranosModal");
+    const encuentranosContent = document.getElementById("encuentranosContent");
+
+    function buildWhatsAppUrl(rawNum) {
+      const digits = String(rawNum || "").replace(/\D+/g, "");
+      if (!digits) return "";
+      return `https://wa.me/${digits}?text=${encodeURIComponent("Hola JOPER, me gustaría información sobre su tienda y disponibilidad.")}`;
+    }
+
+    function renderMapBlock(rawMapUrl) {
+      const url = String(rawMapUrl || "").trim();
+      if (!url) {
+        return `
+          <div class="encuentranos-map">
+            <div class="encuentranos-map-placeholder">
+              <span>Sin enlace o mapa configurado aún.</span>
+            </div>
+          </div>
+        `;
+      }
+
+      const isEmbed = url.includes("/embed") || url.includes("output=embed") || url.includes("google.com/maps/embed");
+      const safeHref = /^https?:\/\//i.test(url) ? url : `https://${url}`;
+
+      if (isEmbed) {
+        return `
+          <div class="encuentranos-map">
+            <iframe src="${safeHref}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </div>
+          <a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="btn">Abrir ubicación en Google Maps →</a>
+        `;
+      }
+
+      return `
+        <div class="encuentranos-map">
+          <div class="encuentranos-map-placeholder">
+            <span>Enlace de ubicación listo para abrir.</span>
+            <a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="btn primary">Ver en Google Maps →</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function openEncuentranosModal() {
+      datosTienda = loadTiendaData();
+      const waLink = buildWhatsAppUrl(datosTienda.whatsapp);
+      const photoHtml = datosTienda.fotoUrl
+        ? `<img src="${datosTienda.fotoUrl}" alt="Ubicación y fachada de JOPER" />`
+        : `<span>Sin foto de ubicación o fachada configurada</span>`;
+
+      encuentranosContent.innerHTML = `
+        <div class="encuentranos-grid">
+          <div class="encuentranos-box">
+            <h4>Dónde nos ubicamos</h4>
+            <p class="encuentranos-address">${datosTienda.direccion || "Sin dirección configurada"}</p>
+
+            <h4>Foto de ubicación o fachada</h4>
+            <div class="encuentranos-photo">${photoHtml}</div>
+          </div>
+
+          <div class="encuentranos-box">
+            <h4>Mapa / Ubicación (Google Maps)</h4>
+            ${renderMapBlock(datosTienda.mapaUrl)}
+
+            <h4 style="margin-top: 6px;">WhatsApp de la tienda</h4>
+            ${
+              datosTienda.whatsapp
+                ? `
+                  <p style="font-weight: 800; color: var(--text-strong);">${datosTienda.whatsapp}</p>
+                  <div class="encuentranos-actions">
+                    <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="btn primary">Chatear por WhatsApp</a>
+                  </div>
+                `
+                : `<p style="color: var(--muted); font-size: 0.9rem;">Número de WhatsApp no configurado.</p>`
+            }
+          </div>
+        </div>
+      `;
+
+      encuentranosModal.classList.add("open");
+    }
+
+    function closeEncuentranosModal() { encuentranosModal.classList.remove("open"); }
+    document.getElementById("openEncuentranosBtn").addEventListener("click", () => {
+      closeDrawer();
+      openEncuentranosModal();
+    });
+    document.getElementById("closeEncuentranosBtn").addEventListener("click", closeEncuentranosModal);
+    encuentranosModal.addEventListener("click", (e) => { if (e.target === encuentranosModal) closeEncuentranosModal(); });
+
+    function setMainFilter(tipo, label, btnEl) {
+      currentFilter = { tipo, label };
+      document.querySelectorAll(".filter-main-btn").forEach((b) => b.classList.remove("active-filter"));
+      if (btnEl) btnEl.classList.add("active-filter");
       renderCatalog();
     }
 
     function resetAllFilters() {
-      currentFilter = { genero: null, marca: null, categoria: null, descuento: false, label: null };
-      document.querySelectorAll(".menu-sub-btn").forEach((b) => b.classList.remove("active-sub"));
+      currentFilter = { tipo: null, label: null };
+      document.querySelectorAll(".filter-main-btn").forEach((b) => b.classList.remove("active-filter"));
       renderCatalog();
     }
 
-    document.querySelectorAll(".menu-parent-btn").forEach((parentBtn) => {
-      parentBtn.addEventListener("click", () => parentBtn.closest(".menu-group").classList.toggle("open"));
-    });
-
-    document.querySelectorAll(".menu-sub-btn").forEach((subBtn) => {
-      subBtn.addEventListener("click", () => {
-        applyMenuFilter(
-          {
-            genero: subBtn.dataset.genero || null,
-            marca: subBtn.dataset.marca || null,
-            categoria: subBtn.dataset.categoria || null,
-            descuento: subBtn.dataset.descuento === "true",
-            label: subBtn.dataset.label || null
-          },
-          subBtn
-        );
+    document.querySelectorAll(".filter-main-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tipo = btn.dataset.filter;
+        const labelMap = {
+          hombre: "Hombre",
+          mujer: "Mujer",
+          ninos: "Niños",
+          descuentos: "Descuentos"
+        };
+        setMainFilter(tipo, labelMap[tipo] || tipo, btn);
         closeDrawer();
         document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
       });
@@ -1118,10 +1283,15 @@
     drawerBackdrop.addEventListener("click", closeDrawer);
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") { closeProductModal(); closeDrawer(); }
+      if (e.key === "Escape") {
+        closeProductModal();
+        closeEncuentranosModal();
+        closeDrawer();
+      }
     });
 
     async function cargarCatalogoDesdeApi() {
+      await syncTiendaDesdeApi();
       try {
         const res = await fetch("/api/modelos");
         if (!res.ok) throw new Error("Error al cargar catálogo");
