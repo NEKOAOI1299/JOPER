@@ -283,7 +283,6 @@
       </div>
       <div class="header-actions">
         <button type="button" class="btn" id="newBtn">+ Nuevo modelo</button>
-        <button type="button" class="btn" id="resetBtn">Restaurar base</button>
       </div>
     </div>
 
@@ -353,15 +352,17 @@
           </div>
 
           <div class="field full">
-            <label>Foto principal del modelo</label>
-            <div class="photo-box">
-              <div class="photo-preview" id="photoPreview">👟</div>
-              <div class="photo-controls">
-                <input type="file" id="photoFile" accept="image/*" />
-                <input type="text" id="photoUrl" placeholder="O pega una URL o ruta de imagen (ej. ./img/tenis.jpg)" />
-              </div>
-            </div>
-          </div>
+  <label>Fotos del modelo (puedes agregar varias)</label>
+  <div class="photo-box">
+    <div class="photo-preview" id="photoPreview"></div>
+    <div class="photo-controls">
+      <input type="file" id="photoFile" accept="image/*" multiple />
+      <input type="text" id="photoUrl" placeholder="O pega una URL o ruta de imagen (ej. ./img/tenis.jpg)" />
+      <button type="button" id="addPhotoUrlBtn">Agregar foto URL</button>
+    </div>
+  </div>
+  <div id="photosGallery"></div>
+</div>
 
           <div class="field full">
             <label>Tallas (clic para cambiar disponible / agotada)</label>
@@ -379,6 +380,7 @@
         <div class="save-bar">
           <span class="feedback" id="feedback"></span>
           <button type="submit" class="btn primary">Guardar cambios en MongoDB</button>
+          <button type="button" class="btn danger" id="deleteModelBtn">Eliminar modelo</button>
         </div>
       </form>
     </div>
@@ -440,7 +442,7 @@
     let modelos = [];
     let selectedId = null;
     let draftSizes = [];
-    let draftPhoto = "";
+    let draftPhotos = [];
     let draftStorePhoto = "";
     let adminKey = sessionStorage.getItem("joper_admin_key") || "";
 
@@ -453,6 +455,8 @@
     const photoPreview = document.getElementById("photoPreview");
     const photoUrl = document.getElementById("photoUrl");
     const photoFile = document.getElementById("photoFile");
+    const addPhotoUrlBtn = document.getElementById("addPhotoUrlBtn");
+const photosGallery = document.getElementById("photosGallery");
     const feedback = document.getElementById("feedback");
 
     const tDireccion = document.getElementById("tDireccion");
@@ -635,32 +639,43 @@
       document.getElementById("fDescuento").checked = Boolean(m.descuento);
 
       draftSizes = structuredClone(m.tallas || []);
-      draftPhoto = m.vistas?.[0]?.img || "";
-      photoUrl.value = draftPhoto.startsWith("data:") ? "" : draftPhoto;
-      photoFile.value = "";
-      renderPreview(draftPhoto, m.vistas?.[0]?.icon || "👟");
+      draftPhotos = (m.vistas || []).map((v) => v.img).filter(Boolean);
+photoUrl.value = "";
+photoFile.value = "";
+renderPhotosGallery();
       renderSizes();
       feedback.textContent = "";
     }
 
     photoUrl.addEventListener("input", () => {
-      draftPhoto = photoUrl.value.trim();
-      const curr = modelos.find((m) => m.id === selectedId);
-      renderPreview(draftPhoto, curr?.vistas?.[0]?.icon || "👟");
-    });
+  renderPreview(photoUrl.value.trim() || draftPhotos[0] || "", "👟");
+});
 
-    photoFile.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        draftPhoto = String(reader.result || "");
-        photoUrl.value = "";
-        const curr = modelos.find((m) => m.id === selectedId);
-        renderPreview(draftPhoto, curr?.vistas?.[0]?.icon || "👟");
-      };
-      reader.readAsDataURL(file);
-    });
+if (addPhotoUrlBtn) {
+  addPhotoUrlBtn.addEventListener("click", () => {
+    const url = photoUrl.value.trim();
+    if (!url) return;
+    draftPhotos.push(url);
+    photoUrl.value = "";
+    renderPhotosGallery();
+  });
+}
+
+photoFile.addEventListener("change", (e) => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+  files.forEach((file) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (reader.result) {
+        draftPhotos.push(String(reader.result));
+        renderPhotosGallery();
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+  photoFile.value = "";
+});
 
     document.getElementById("editorForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -684,7 +699,11 @@
         destacado: Boolean(document.getElementById("fDestacado").checked),
         descuento: descuentoSoloEsteModelo,
         tallas: structuredClone(draftSizes),
-        vistas: (actual.vistas || []).map((v, i) => (i === 0 ? { ...v, img: draftPhoto } : v))
+        vistas: draftPhotos.map((img, i) => ({
+  label: i === 0 ? "Foto principal" : `Foto ${i + 1}`,
+  icon: "",
+  img
+})),
       };
 
       const res = await fetch(`/api/modelos/${selectedId}`, {
@@ -722,7 +741,7 @@
         estado: "disponible",
         destacado: false,
         descripcion: "Modelo agregado desde el panel de administrador.",
-        tallas: [{ num: "26", disp: true }, { num: "27", disp: true }, { num: "28", disp: true }],
+        tallas: generarTallasRango(12, 32, 0.5),
         vistas: [{ label: "Vista Lateral", icon: "👟", img: "" }, { label: "Detalle", icon: "✨", img: "" }, { label: "Suela", icon: "⚡", img: "" }]
       };
 
@@ -745,23 +764,75 @@
       feedback.textContent = "Modelo nuevo creado en MongoDB. Edita y guarda.";
     });
 
-    document.getElementById("resetBtn").addEventListener("click", async () => {
-      const res = await fetch("/api/modelos/reset", {
-        method: "POST",
-        headers: { "x-admin-key": adminKey }
-      });
-      if (!res.ok) {
-        feedback.textContent = "Error al restaurar base.";
-        return;
-      }
-      await fetchModelos();
-      if (modelos[0]) loadForm(modelos[0].id);
-      feedback.textContent = "Catálogo restaurado en MongoDB.";
-    });
+document.getElementById("deleteModelBtn")?.addEventListener("click", async () => {
+  if (!selectedId) {
+    feedback.textContent = "Selecciona un modelo primero para eliminarlo.";
+    return;
+  }
+  const ok = confirm("¿Seguro que quieres eliminar este modelo del catálogo?");
+  if (!ok) return;
 
-    if (adminKey) {
-      unlockPanel().catch(() => {});
+  try {
+    const res = await fetch(`/api/modelos/${encodeURIComponent(selectedId)}`, {
+      method: "DELETE",
+      headers: { "x-admin-key": adminKey }
+    });
+    if (!res.ok) {
+      feedback.textContent = "Error al eliminar el modelo.";
+      return;
     }
+    selectedId = null;
+    await fetchModelos();
+    if (modelos[0]) {
+      loadForm(modelos[0].id);
+    } else {
+      editorForm.reset();
+      draftSizes = [];
+      draftPhotos = [];
+      renderSizes();
+      renderPhotosGallery();
+    }
+    feedback.textContent = "Modelo eliminado del catálogo.";
+  } catch (err) {
+    feedback.textContent = "No se pudo conectar para eliminar el modelo.";
+  }
+});
+
+function generarTallasRango(min = 12, max = 32, paso = 0.5) {
+  const lista = [];
+  for (let t = min; t <= max + 1e-9; t += paso) {
+    lista.push({
+      num: String(Number(t.toFixed(1))),
+      disp: false
+    });
+  }
+  return lista;
+}
+
+function renderPhotosGallery() {
+  renderPreview(draftPhotos[0] || "", "👟");
+  if (!photosGallery) return;
+  photosGallery.innerHTML = draftPhotos
+    .map(
+      (src, idx) => `
+      <div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin:8px 8px 0 0;">
+        <img src="${src}" alt="Foto ${idx + 1}" style="width:76px;height:76px;object-fit:cover;border-radius:8px;" />
+        <button type="button" data-del-photo="${idx}">Quitar</button>
+      </div>
+    `
+    )
+    .join("");
+
+  photosGallery.querySelectorAll("[data-del-photo]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.delPhoto);
+      draftPhotos.splice(idx, 1);
+      renderPhotosGallery();
+    });
+  });
+}
+
+
   </script>
 </body>
 </html>

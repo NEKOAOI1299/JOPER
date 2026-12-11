@@ -214,6 +214,27 @@ app.get("/api/modelos", async (req, res) => {
   }
 });
 
+app.delete("/api/modelos/:id", verificarAdmin, async (req, res) => {
+  try {
+    const rawId = decodeURIComponent(req.params.id);
+    const cleanId = rawId.includes(":") ? rawId.split(":")[0] : rawId;
+    const numId = Number(cleanId);
+
+    const filtro = Number.isNaN(numId)
+      ? { $or: [{ id: rawId }, { id: cleanId }] }
+      : { $or: [{ id: numId }, { id: rawId }, { id: cleanId }] };
+
+    const eliminado = await Modelo.findOneAndDelete(filtro);
+    if (!eliminado) {
+      return res.status(404).json({ error: "Modelo no encontrado" });
+    }
+
+    return res.json({ ok: true, id: eliminado.id });
+  } catch (err) {
+    return res.status(400).json({ error: "Error al eliminar modelo", detalle: err.message });
+  }
+});
+
 app.post("/api/modelos", verificarAdmin, async (req, res) => {
   try {
     const ultimo = await Modelo.findOne().sort({ id: -1 }).lean();

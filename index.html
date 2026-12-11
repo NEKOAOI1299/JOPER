@@ -1033,13 +1033,14 @@
     const productModal = document.getElementById("productModal");
     const modalContent = document.getElementById("modalContent");
 
-    function renderModalMain(v) {
-      if (v.img) {
-        return `<img src="${v.img}" alt="${v.label}" /><span class="angle-label">${v.label}</span>`;
-      }
-      return `<span class="big-icon">${v.icon}</span><span class="angle-label">${v.label}</span>`;
-    }
-
+function renderModalMain(v) {
+  if (!v) return `<span class="big-icon">👟</span>`;
+  if (v.img) {
+    return `<img src="${v.img}" alt="" />`;
+  }
+  return `<span class="big-icon">${v.icon || "👟"}</span>`;
+}
+    
     function openProductModal(id) {
       const item = modelos.find((m) => m.id === id);
       if (!item) return;
@@ -1053,15 +1054,14 @@
             <div class="modal-main-view" id="modalMainView">${renderModalMain(vistas[0])}</div>
             <div class="modal-thumbs" id="modalThumbs">
               ${vistas
-                .map(
-                  (v, idx) => `
-                  <button class="thumb-btn ${idx === 0 ? "active" : ""}" data-idx="${idx}">
-                    <span class="icon">${v.icon}</span>
-                    <span>${v.label}</span>
-                  </button>
-                `
-                )
-                .join("")}
+  .map(
+    (v, idx) => `
+    <button type="button" class="thumb-btn ${idx === 0 ? "active" : ""}" data-idx="${idx}" style="padding:2px;overflow:hidden;">
+      ${v.img ? `<img src="${v.img}" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:6px;display:block;" />` : `<span class="icon">${v.icon || "👟"}</span>`}
+    </button>
+  `
+  )
+  .join("")}
             </div>
           </div>
 
@@ -1083,14 +1083,9 @@
               <h4>Tallas en tienda (MX)</h4>
               <div class="size-grid" id="modalSizeGrid">
                 ${(item.tallas || [])
-                  .map(
-                    (t) => `
-                    <button class="size-chip ${t.disp ? "" : "out"}" ${t.disp ? "" : "disabled"}>
-                      ${t.num} MX
-                    </button>
-                  `
-                  )
-                  .join("")}
+  .filter((t) => Boolean(t.disp))
+  .map((t) => `<button class="size-chip">${t.num} MX</button>`)
+  .join("") || `<span class="desc">Sin tallas disponibles por el momento</span>`}
               </div>
             </div>
 
@@ -1116,6 +1111,17 @@
           mainView.innerHTML = renderModalMain(vistas[Number(btn.dataset.idx)]);
         });
       });
+
+      const mainViewEl = document.getElementById("modalMainView");
+if (mainViewEl) {
+  mainViewEl.style.cursor = "zoom-in";
+  mainViewEl.addEventListener("click", () => {
+    const imgEl = mainViewEl.querySelector("img");
+    if (imgEl && imgEl.src && typeof window.openPhotoLightbox === "function") {
+      window.openPhotoLightbox(imgEl.src);
+    }
+  });
+}
 
       const sizeChips = modalContent.querySelectorAll(".size-chip:not(.out)");
       sizeChips.forEach((chip) => {
@@ -1305,5 +1311,127 @@
 
     cargarCatalogoDesdeApi();
   </script>
+
+<div id="photoLightbox" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(10,12,18,0.92);flex-direction:column;align-items:center;justify-content:center;padding:16px;user-select:none;">
+  <div style="position:absolute;top:16px;right:16px;display:flex;gap:8px;z-index:2;">
+    <button type="button" id="lbZoomOut" style="padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:bold;">-</button>
+    <button type="button" id="lbZoomReset" style="padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:bold;">100%</button>
+    <button type="button" id="lbZoomIn" style="padding:8px 12px;border-radius:8px;border:none;cursor:pointer;font-weight:bold;">+</button>
+    <button type="button" id="lbClose" style="padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:bold;background:#e11d48;color:#fff;">✕</button>
+  </div>
+
+  <div id="lbStage" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:grab;">
+    <img id="lbImg" src="" alt="" style="max-width:92vw;max-height:86vh;object-fit:contain;border-radius:10px;transition:transform 0.12s ease-out;transform-origin:center center;" />
+  </div>
+</div>
+
+<script>
+(() => {
+  const lb = document.getElementById("photoLightbox");
+  const lbStage = document.getElementById("lbStage");
+  const lbImg = document.getElementById("lbImg");
+  const btnIn = document.getElementById("lbZoomIn");
+  const btnOut = document.getElementById("lbZoomOut");
+  const btnReset = document.getElementById("lbZoomReset");
+  const btnClose = document.getElementById("lbClose");
+  if (!lb || !lbStage || !lbImg) return;
+
+  let scale = 1;
+  let posX = 0;
+  let posY = 0;
+  let dragging = false;
+  let startX = 0;
+  let startY = 0;
+
+  function applyTransform() {
+    lbImg.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+    lbStage.style.cursor = scale > 1 ? (dragging ? "grabbing" : "grab") : "zoom-in";
+  }
+
+  function resetView() {
+    scale = 1;
+    posX = 0;
+    posY = 0;
+    applyTransform();
+  }
+
+  window.openPhotoLightbox = function(src) {
+    if (!src) return;
+    lbImg.src = src;
+    resetView();
+    lb.style.display = "flex";
+  };
+
+  function closeLightbox() {
+    lb.style.display = "none";
+    lbImg.src = "";
+    resetView();
+  }
+
+  btnIn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    scale = Math.min(4, Number((scale + 0.5).toFixed(2)));
+    applyTransform();
+  });
+
+  btnOut?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    scale = Math.max(1, Number((scale - 0.5).toFixed(2)));
+    if (scale === 1) { posX = 0; posY = 0; }
+    applyTransform();
+  });
+
+  btnReset?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    resetView();
+  });
+
+  btnClose?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    closeLightbox();
+  });
+
+  lbStage.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.35 : -0.35;
+    scale = Math.min(4, Math.max(1, Number((scale + delta).toFixed(2))));
+    if (scale === 1) { posX = 0; posY = 0; }
+    applyTransform();
+  }, { passive: false });
+
+  lbImg.addEventListener("mousedown", (e) => {
+    e.stopPropagation();
+    if (scale <= 1) {
+      scale = 2;
+      applyTransform();
+      return;
+    }
+    dragging = true;
+    startX = e.clientX - posX;
+    startY = e.clientY - posY;
+    applyTransform();
+  });
+
+  window.addEventListener("mousemove", (e) => {
+    if (!dragging) return;
+    posX = e.clientX - startX;
+    posY = e.clientY - startY;
+    applyTransform();
+  });
+
+  window.addEventListener("mouseup", () => {
+    if (!dragging) return;
+    dragging = false;
+    applyTransform();
+  });
+
+  lbStage.addEventListener("click", (e) => {
+    if (e.target === lbStage && scale === 1) {
+      closeLightbox();
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
