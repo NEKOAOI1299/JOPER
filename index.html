@@ -583,41 +583,61 @@
     .modal-body { display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px; align-items: start; margin-top: 8px; }
     .modal-gallery { display: flex; flex-direction: column; gap: 12px; }
 
-    .modal-main-view {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      height: 240px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 14px;
-    }
-
-    .modal-main-view .big-icon { font-size: 5rem; }
-    .modal-main-view img { max-width: 100%; max-height: 175px; object-fit: contain; border-radius: 8px; }
-    .modal-main-view .angle-label { font-size: 0.8rem; color: var(--text-strong); font-weight: 800; }
-    .modal-thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-
-    .thumb-btn {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 6px;
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.72rem;
-      font-weight: 700;
-    }
-
-    .thumb-btn.active { border-color: var(--text-strong); background: var(--text); color: var(--bg); }
-    .thumb-btn span.icon { font-size: 1.4rem; }
+.modal-main-view {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  height: 330px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 8px;
+}
+.modal-main-view img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  display: block;
+}
+.carousel-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-strong);
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+.carousel-arrow.prev { left: 10px; }
+.carousel-arrow.next { right: 10px; }
+.carousel-counter {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-strong);
+  z-index: 2;
+}
 
     .modal-details h3 { font-size: 1.65rem; color: var(--text-strong); margin: 6px 0 8px; }
     .modal-details p.desc { color: var(--muted); font-size: 0.94rem; margin-bottom: 16px; }
@@ -625,19 +645,17 @@
     .detail-block h4 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; }
     .size-grid { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    .size-chip {
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-strong);
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .size-chip.selected { border-color: var(--text-strong); background: var(--text); color: var(--bg); }
-    .size-chip.out { opacity: 0.42; text-decoration: line-through; cursor: not-allowed; }
+.size-chip {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-strong);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: default;
+}
+.size-chip.out { opacity: 0.42; text-decoration: line-through; cursor: not-allowed; }
     .specs-list { list-style: none; display: grid; gap: 6px; font-size: 0.88rem; color: var(--muted); }
     .specs-list li strong { color: var(--text-strong); }
 
@@ -1052,17 +1070,6 @@ function renderModalMain(v) {
         <div class="modal-body">
           <div class="modal-gallery">
             <div class="modal-main-view" id="modalMainView">${renderModalMain(vistas[0])}</div>
-            <div class="modal-thumbs" id="modalThumbs">
-              ${vistas
-  .map(
-    (v, idx) => `
-    <button type="button" class="thumb-btn ${idx === 0 ? "active" : ""}" data-idx="${idx}" style="padding:2px;overflow:hidden;">
-      ${v.img ? `<img src="${v.img}" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:6px;display:block;" />` : `<span class="icon">${v.icon || "👟"}</span>`}
-    </button>
-  `
-  )
-  .join("")}
-            </div>
           </div>
 
           <div class="modal-details">
@@ -1084,7 +1091,7 @@ function renderModalMain(v) {
               <div class="size-grid" id="modalSizeGrid">
                 ${(item.tallas || [])
   .filter((t) => Boolean(t.disp))
-  .map((t) => `<button class="size-chip">${t.num} MX</button>`)
+  .map((t) => `<span class="size-chip">${t.num} MX</span>`)
   .join("") || `<span class="desc">Sin tallas disponibles por el momento</span>`}
               </div>
             </div>
@@ -1097,22 +1104,46 @@ function renderModalMain(v) {
                 <li><strong>Material:</strong> ${item.material}</li>
                 <li><strong>Estado:</strong> ${isSoldOut ? "Sin unidades disponibles por el momento" : "En exhibición y venta en tienda"}</li>
               </ul>
+              <button type="button" class="pill" id="shareModelBtn" style="margin-top: 14px; cursor: pointer;">
+  Compartir modelo
+</button>
             </div>
           </div>
         </div>
       `;
 
-      const thumbs = modalContent.querySelectorAll(".thumb-btn");
-      const mainView = document.getElementById("modalMainView");
-      thumbs.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          thumbs.forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          mainView.innerHTML = renderModalMain(vistas[Number(btn.dataset.idx)]);
-        });
-      });
+      let currentIdx = 0;
 
-      const mainViewEl = document.getElementById("modalMainView");
+function updateCarousel() {
+  const v = vistas[currentIdx];
+  const arrowsHtml = vistas.length > 1 ? `
+    <button type="button" class="carousel-arrow prev" id="prevSlideBtn" aria-label="Anterior">‹</button>
+    <button type="button" class="carousel-arrow next" id="nextSlideBtn" aria-label="Siguiente">›</button>
+    <span class="carousel-counter">${currentIdx + 1} / ${vistas.length}</span>
+  ` : "";
+
+  mainViewEl.innerHTML = `${renderModalMain(v)}${arrowsHtml}`;
+
+  const prevBtn = document.getElementById("prevSlideBtn");
+  const nextBtn = document.getElementById("nextSlideBtn");
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      currentIdx = (currentIdx - 1 + vistas.length) % vistas.length;
+      updateCarousel();
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      currentIdx = (currentIdx + 1) % vistas.length;
+      updateCarousel();
+    });
+  }
+}
+
+const mainViewEl = document.getElementById("modalMainView");
 if (mainViewEl) {
   mainViewEl.style.cursor = "zoom-in";
   mainViewEl.addEventListener("click", () => {
@@ -1123,18 +1154,54 @@ if (mainViewEl) {
   });
 }
 
-      const sizeChips = modalContent.querySelectorAll(".size-chip:not(.out)");
-      sizeChips.forEach((chip) => {
-        chip.addEventListener("click", () => {
-          sizeChips.forEach((c) => c.classList.remove("selected"));
-          chip.classList.add("selected");
+updateCarousel();
+
+const shareBtn = document.getElementById("shareModelBtn");
+if (shareBtn) {
+  shareBtn.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    const shareUrl = new URL(window.location.href);
+    shareUrl.searchParams.set("modelo", String(item.id));
+    const finalUrl = shareUrl.toString();
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: item.nombre || "Modelo",
+          text: `Mira este modelo: ${item.nombre || ""}`,
+          url: finalUrl
         });
-      });
+        return;
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(finalUrl);
+      shareBtn.textContent = "¡Enlace copiado!";
+      setTimeout(() => {
+        shareBtn.textContent = "Compartir modelo";
+      }, 2000);
+    } catch (err) {
+      window.prompt("Copia este enlace para compartir:", finalUrl);
+    }
+  });
+}
+
+const currentUrl = new URL(window.location.href);
+currentUrl.searchParams.set("modelo", String(item.id));
+window.history.replaceState({}, "", currentUrl.toString());
 
       productModal.classList.add("open");
     }
 
-    function closeProductModal() { productModal.classList.remove("open"); }
+    function closeProductModal() {
+  productModal.classList.remove("open");
+  const cleanUrl = new URL(window.location.href);
+  cleanUrl.searchParams.delete("modelo");
+  window.history.replaceState({}, "", cleanUrl.toString());
+}
     document.getElementById("closeModalBtn").addEventListener("click", closeProductModal);
     productModal.addEventListener("click", (e) => { if (e.target === productModal) closeProductModal(); });
 
@@ -1431,6 +1498,34 @@ if (mainViewEl) {
     }
   });
 })();
+
+(function openSharedModelFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const sharedId = params.get("modelo");
+  if (!sharedId) return;
+
+  let attempts = 0;
+  const timer = setInterval(() => {
+    attempts += 1;
+    const list =
+      typeof modelos !== "undefined" && Array.isArray(modelos)
+        ? modelos
+        : Array.isArray(window.modelos)
+        ? window.modelos
+        : [];
+
+    if (list.length > 0) {
+      clearInterval(timer);
+      const found = list.find((m) => String(m.id ?? m._id) === String(sharedId));
+      if (found && typeof openProductModal === "function") {
+        openProductModal(found.id ?? found._id);
+      }
+    } else if (attempts >= 60) {
+      clearInterval(timer);
+    }
+  }, 150);
+})();
+
 </script>
 
 </body>
