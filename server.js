@@ -277,6 +277,12 @@ app.get("/admin", (req, res) => {
   res.sendFile(path.join(__dirname, "admin.html"));
 });
 
+app.use(express.static(__dirname));
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
+
 async function iniciar() {
   if (!process.env.MONGODB_URI || process.env.MONGODB_URI.includes("TU_URI_DE_MONGODB")) {
     console.warn("Aviso: configura MONGODB_URI en .env antes de guardar datos en MongoDB.");
